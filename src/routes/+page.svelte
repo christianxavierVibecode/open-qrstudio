@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { fade } from 'svelte/transition';
 	import ColorInput from '../lib/components/ColorInput.svelte';
 	import Footer from '../lib/components/Footer.svelte';
 	import { clearQrState, loadQrState, saveQrState } from '../lib/autosave';
@@ -93,6 +94,9 @@
 				ecl = saved.ecl;
 				exportSize = saved.exportSize;
 				showSavedToast = true;
+				setTimeout(() => {
+					showSavedToast = false;
+				}, 5000);
 			}
 		} catch {
 			// IndexedDB unavailable
@@ -496,15 +500,15 @@
 		<!-- HERO -->
 		<section class="pt-32 sm:pt-40 text-center">
 			<p class="eyebrow">QR Studio</p>
-			<h1 class="mt-4 font-normal text-white mx-auto" style="font-size:clamp(34px,6.2vw,56px);line-height:1.12;letter-spacing:.004em">
-				Ubah link jadi QR code.
+			<h1 class="mt-4 font-semibold tracking-tight text-white mx-auto" style="font-size:clamp(34px,6.2vw,56px);line-height:1.12">
+				Custom QR codes, <span class="text-white/50">built in seconds.</span>
 			</h1>
-			<p class="mt-4 mx-auto max-w-[520px] text-ash text-base leading-relaxed">
-				Buat QR code beresolusi tinggi dengan logo di tengah, warna sudut custom, dan beragam gaya — semuanya diproses di browser Anda.
+			<p class="mt-4 mx-auto max-w-[540px] text-white/60 text-[15px] sm:text-[16px] leading-relaxed">
+				Tailor dot patterns, finder corners, and brand logos with live preview and instant browser-side export.
 			</p>
 
 			<div class="mx-auto mt-10 max-w-[720px] text-left">
-				<label for="url" class="eyebrow block mb-2">Link atau teks</label>
+				<label for="url" class="eyebrow block mb-2">Link or text</label>
 				<input
 					id="url"
 					class="field"
@@ -514,7 +518,7 @@
 					autocomplete="off"
 					autocapitalize="off"
 					spellcheck="false"
-					placeholder="https://contoh.com/halaman-anda"
+					placeholder="https://yourwebsite.com/page"
 					bind:value={url}
 					oninput={() => (actionError = '')}
 				/>
@@ -967,6 +971,7 @@
 
 {#if showSavedToast}
 	<div
+		transition:fade={{ duration: 300 }}
 		class="fixed bottom-4 right-4 z-50 glass rounded-xl px-4 py-3 shadow-xl border border-white/15 flex items-center gap-3 max-w-sm"
 		role="status"
 		aria-live="polite"
