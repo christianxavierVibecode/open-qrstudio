@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import ColorInput from '../lib/components/ColorInput.svelte';
+	import { extractColorsFromImage } from '../lib/color-extract';
 	import {
 		clearCachedFavicons,
 		deleteCachedFavicon,
@@ -55,6 +56,10 @@
 	let faviconLoading = $state(false);
 	let faviconError = $state('');
 	let savedFavicons = $state<FaviconRecord[]>([]);
+	let copied = $state(false);
+	let copying = $state(false);
+	let webpLoading = $state(false);
+	let autoColorFromLogo = $state(true);
 
 	onMount(async () => {
 		try {
@@ -217,6 +222,92 @@
 		img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 	}
 
+	async function copyToClipboard() {
+		if (!hasText || copying) return;
+		actionError = '';
+		copying = true;
+		copied = false;
+		const size = exportSize;
+		const svg = buildQR(buildOpts(normalizedText, size));
+		const img = new Image();
+		img.onload = async () => {
+			const cv = document.createElement('canvas');
+			cv.width = cv.height = size;
+			const ctx = cv.getContext('2d');
+			if (!ctx) {
+				copying = false;
+				return;
+			}
+			ctx.imageSmoothingEnabled = true;
+			ctx.imageSmoothingQuality = 'high';
+			ctx.drawImage(img, 0, 0, size, size);
+			cv.toBlob(async (b) => {
+				if (!b) {
+					copying = false;
+					return;
+				}
+				try {
+					await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]);
+					copying = false;
+					copied = true;
+					setTimeout(() => (copied = false), 2000);
+				} catch {
+					copying = false;
+					actionError = 'Gagal menyalin ke clipboard. Pastikan izin clipboard diizinkan.';
+				}
+			}, 'image/png');
+		};
+		img.onerror = () => {
+			copying = false;
+			actionError = 'Gagal menyiapkan gambar untuk disalin.';
+		};
+		img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+	}
+
+	async function downloadWebp() {
+		if (!hasText || webpLoading) return;
+		actionError = '';
+		webpLoading = true;
+		const size = exportSize;
+		try {
+			const svg = buildQR(buildOpts(normalizedText, size));
+			const res = await fetch('/api/webp', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ svg, size })
+			});
+			if (!res.ok) {
+				throw new Error('Gagal mengonversi ke WEBP.');
+			}
+			const blob = await res.blob();
+			saveBlob(blob, 'qr-' + slug() + '-' + size + 'px.webp');
+		} catch (err) {
+			actionError = err instanceof Error ? err.message : 'Gagal mengunduh WEBP.';
+		} finally {
+			webpLoading = false;
+		}
+	}
+
+	function handleGlobalKeydown(e: KeyboardEvent) {
+		if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'c') {
+			if (!hasText) return;
+			e.preventDefault();
+			copyToClipboard();
+		}
+	}
+
+	async function applyAutoColors(src: string) {
+		if (!autoColorFromLogo) return;
+		const extracted = await extractColorsFromImage(src);
+		if (!extracted) return;
+		fg = extracted.fg;
+		finders = [
+			{ frame: extracted.frame, eye: extracted.eye },
+			{ frame: extracted.frame, eye: extracted.eye },
+			{ frame: extracted.frame, eye: extracted.eye }
+		];
+	}
+
 	function loadLogo(file: File | undefined) {
 		if (!file) return;
 		actionError = '';
@@ -234,6 +325,7 @@
 				logoSrc = rd.result;
 				logoName = file.name;
 				logoOn = true;
+				applyAutoColors(rd.result);
 			}
 		};
 		rd.readAsDataURL(file);
@@ -254,6 +346,7 @@
 			logoOn = true;
 			faviconUrl = record.domain;
 			savedFavicons = await listCachedFavicons();
+			applyAutoColors(record.dataUrl);
 		} catch (err) {
 			faviconError = err instanceof Error ? err.message : 'Gagal mengunduh favicon.';
 		} finally {
@@ -266,6 +359,7 @@
 		logoName = `Favicon: ${record.domain}`;
 		logoOn = true;
 		faviconError = '';
+		applyAutoColors(record.dataUrl);
 	}
 
 	async function removeSavedFavicon(domain: string) {
@@ -283,21 +377,23 @@
 	}
 </script>
 
+<svelte:window onkeydown={handleGlobalKeydown} />
+
 <!-- NAV -->
-<header class="fixed top-4 inset-x-0 z-50 px-4">
-	<nav class="glass mx-auto max-w-[1200px] h-12 px-4 flex items-center justify-between" aria-label="Navigasi utama">
-		<a href="#top" class="flex items-center gap-2" aria-label="QR Studio">
+<header class="fixed top-4 inset-x-0 z-50 px-4 sm:px-6">
+	<nav class="glass mx-auto max-w-[1200px] h-14 px-5 sm:px-6 flex items-center justify-between gap-4 rounded-2xl" aria-label="Navigasi utama">
+		<a href="#top" class="flex items-center gap-2.5 shrink-0" aria-label="QR Studio">
 			<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
 				<path d="M8 0l8 8-8 8-8-8z" fill="#ff6363" />
 				<path d="M8 5l3 3-3 3-3-3z" fill="#040506" />
 			</svg>
-			<span class="text-[13px] font-medium">QR Studio</span>
+			<span class="text-[14px] font-medium tracking-tight">QR Studio</span>
 		</a>
-		<div class="hidden md:flex items-center gap-6 text-[13px] font-medium text-ash">
-			<a class="hover:text-white transition-colors" href="#gaya">Gaya</a>
-			<a class="hover:text-white transition-colors" href="#warna">Warna</a>
-			<a class="hover:text-white transition-colors" href="#logo">Logo</a>
-			<a class="hover:text-white transition-colors" href="#lanjutan">Lanjutan</a>
+		<div class="hidden md:flex items-center gap-8 text-[13px] font-medium text-ash">
+			<a class="py-1.5 hover:text-white transition-colors" href="#gaya">Gaya</a>
+			<a class="py-1.5 hover:text-white transition-colors" href="#warna">Warna</a>
+			<a class="py-1.5 hover:text-white transition-colors" href="#logo">Logo</a>
+			<a class="py-1.5 hover:text-white transition-colors" href="#lanjutan">Lanjutan</a>
 		</div>
 		<button class="btn" type="button" disabled={!hasText} onclick={downloadPng}>
 			<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -397,6 +493,32 @@
 								<path d="M8 2v8M4.5 7 8 10.5 11.5 7M3 13.5h10" />
 							</svg>
 							SVG vektor
+						</button>
+					</div>
+					<div class="grid grid-cols-2 gap-3 mt-3">
+						<button
+							class="btn btn-dark btn-lg"
+							type="button"
+							disabled={!hasText || copying}
+							onclick={copyToClipboard}
+							title="Salin QR ke Clipboard (Ctrl+Shift+C)"
+						>
+							<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<rect x="5" y="5" width="8" height="8" rx="1.5" />
+								<path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11" />
+							</svg>
+							{copying ? 'Diproses...' : copied ? 'Tersalin!' : 'Copy (Ctrl+Shift+C)'}
+						</button>
+						<button
+							class="btn btn-dark btn-lg"
+							type="button"
+							disabled={!hasText || webpLoading}
+							onclick={downloadWebp}
+						>
+							<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="M8 2v8M4.5 7 8 10.5 11.5 7M3 13.5h10" />
+							</svg>
+							{webpLoading ? 'Memproses...' : 'WEBP'}
 						</button>
 					</div>
 				</div>
@@ -691,6 +813,26 @@
 								</div>
 								<p class="hint">Plat berwarna latar di belakang logo agar kontras.</p>
 							</div>
+						</div>
+
+						<div class="flex items-center justify-between gap-4 pt-1">
+							<div>
+								<span class="eyebrow">Warna otomatis dari gambar</span>
+								<p class="hint mt-0.5">Otomatis sesuaikan warna QR &amp; kotak sudut saat gambar dipilih.</p>
+							</div>
+							<button
+								type="button"
+								role="switch"
+								class="switch shrink-0"
+								aria-checked={autoColorFromLogo}
+								aria-label="Sesuaikan warna QR otomatis dari gambar"
+								onclick={() => {
+									autoColorFromLogo = !autoColorFromLogo;
+									if (autoColorFromLogo && logoSrc) {
+										applyAutoColors(logoSrc);
+									}
+								}}
+							></button>
 						</div>
 						<p class="hint">Titik QR di area logo otomatis dikosongkan dan koreksi error dikunci ke level H supaya tetap terbaca.</p>
 					</div>
