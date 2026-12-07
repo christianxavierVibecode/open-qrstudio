@@ -26,7 +26,7 @@ _Custom QR codes, built in seconds — tailor dot patterns, finder corners, cent
 QR Studio adalah aplikasi pembuatan QR Code yang memungkinkan pengguna untuk membuat QR Code dengan mudah dan cepat. Aplikasi ini mendukung berbagai jenis QR Code, termasuk URL, teks, kontak, dan lainnya. Dengan antarmuka yang sederhana dan intuitif, pengguna dapat menghasilkan QR Code berkualitas tinggi dalam hitungan detik. Dengan fokus utama kami ialah **FREE**, **NO ADS** dan **PRIVACY**, kami berkomitmen untuk memberikan pengalaman terbaik bagi pengguna tanpa gangguan iklan dan menjaga privasi data pengguna.
 
 <div align="center">
-  <video src="DevReferences/Docs/qrstudio-demo.mp4" controls width="100%" poster="static/android-chrome-512x512.png">
+  <video src="DevReferences/Docs/qrstudio-demo.webm" controls width="100%" poster="static/android-chrome-512x512.png">
     Your browser does not support the video tag. Watch the demo at <a href="DevReferences/Docs/qrstudio-demo.mp4">DevReferences/Docs/qrstudio-demo.mp4</a>.
   </video>
 </div>
@@ -39,12 +39,12 @@ Many online QR code generators require paid subscriptions for high-resolution ex
 
 QR Studio takes a different approach:
 
-| Conventional QR Platforms | QR Studio Solution |
-| :--- | :--- |
-| Tracking links & server-side logging | **100% Privacy-First**: QR codes are generated directly in your browser with zero tracking redirects. |
-| Paywalled HD exports & watermarks | **Free High-Res Export**: Export crisp PNGs up to `4096 × 4096 px`, vector SVG, or lightweight WEBP without watermarks. |
-| Basic black-and-white squares only | **Full Visual Customization**: Multiple dot styles, custom corner finder shapes, per-corner colors, and center logos. |
-| Lost work on page refresh | **IndexedDB Auto-Save**: All settings and fetched favicons are automatically persisted locally in your browser. |
+| Conventional QR Platforms            | QR Studio Solution                                                                                                      |
+| :----------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
+| Tracking links & server-side logging | **100% Privacy-First**: QR codes are generated directly in your browser with zero tracking redirects.                   |
+| Paywalled HD exports & watermarks    | **Free High-Res Export**: Export crisp PNGs up to `4096 × 4096 px`, vector SVG, or lightweight WEBP without watermarks. |
+| Basic black-and-white squares only   | **Full Visual Customization**: Multiple dot styles, custom corner finder shapes, per-corner colors, and center logos.   |
+| Lost work on page refresh            | **IndexedDB Auto-Save**: All settings and fetched favicons are automatically persisted locally in your browser.         |
 
 ---
 
@@ -74,13 +74,13 @@ QR Studio takes a different approach:
 
 ## 🛠️ 3. Tech Stack
 
-| Layer | Technology |
-| :--- | :--- |
-| **Framework** | Svelte 5 + SvelteKit |
-| **Language** | TypeScript |
-| **Styling** | Tailwind CSS v4 |
-| **QR Engine** | `qrcode-generator` |
-| **Client Storage** | `dexie` (IndexedDB) + `localStorage` |
+| Layer                | Technology                            |
+| :------------------- | :------------------------------------ |
+| **Framework**        | Svelte 5 + SvelteKit                  |
+| **Language**         | TypeScript                            |
+| **Styling**          | Tailwind CSS v4                       |
+| **QR Engine**        | `qrcode-generator`                    |
+| **Client Storage**   | `dexie` (IndexedDB) + `localStorage`  |
 | **Image Processing** | `sharp` (Server-side WEBP conversion) |
 
 ---
@@ -88,6 +88,7 @@ QR Studio takes a different approach:
 ## 🚀 4. Getting Started
 
 ### Prerequisites
+
 - Node.js `>= 22.16`
 - npm
 
