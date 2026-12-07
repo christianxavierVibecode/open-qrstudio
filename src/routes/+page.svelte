@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import ColorInput from '../lib/components/ColorInput.svelte';
+	import { clearQrState, loadQrState, saveQrState } from '../lib/autosave';
 	import { extractColorsFromImage } from '../lib/color-extract';
 	import {
 		clearCachedFavicons,
@@ -60,6 +61,8 @@
 	let copying = $state(false);
 	let webpLoading = $state(false);
 	let autoColorFromLogo = $state(true);
+	let autosaveReady = $state(false);
+	let showSavedToast = $state(false);
 
 	onMount(async () => {
 		try {
@@ -67,7 +70,91 @@
 		} catch {
 			// IndexedDB unavailable
 		}
+		try {
+			const saved = await loadQrState();
+			if (saved) {
+				url = saved.url;
+				style = saved.style;
+				finderShape = saved.finderShape;
+				fg = saved.fg;
+				bg = saved.bg;
+				transparent = saved.transparent;
+				sync = saved.sync;
+				finders = saved.finders;
+				logoOn = saved.logoOn;
+				logoSrc = saved.logoSrc;
+				logoName = saved.logoName;
+				logoSize = saved.logoSize;
+				logoShape = saved.logoShape;
+				plate = saved.plate;
+				autoColorFromLogo = saved.autoColorFromLogo;
+				margin = saved.margin;
+				ecl = saved.ecl;
+				exportSize = saved.exportSize;
+				showSavedToast = true;
+			}
+		} catch {
+			// IndexedDB unavailable
+		} finally {
+			autosaveReady = true;
+		}
 	});
+
+	let autosaveTimer: ReturnType<typeof setTimeout> | undefined;
+	$effect(() => {
+		if (!autosaveReady) return;
+		const snapshot = {
+			url,
+			style,
+			finderShape,
+			fg,
+			bg,
+			transparent,
+			sync,
+			finders: $state.snapshot(finders),
+			logoOn,
+			logoSrc,
+			logoName,
+			logoSize,
+			logoShape,
+			plate,
+			autoColorFromLogo,
+			margin,
+			ecl,
+			exportSize
+		};
+		clearTimeout(autosaveTimer);
+		autosaveTimer = setTimeout(() => {
+			saveQrState(snapshot).catch(() => {});
+		}, 300);
+	});
+
+	async function handleClearSavedData() {
+		await clearQrState();
+		url = '';
+		style = 'liquid';
+		finderShape = 'rounded';
+		fg = '#0b0b0d';
+		bg = '#ffffff';
+		transparent = false;
+		sync = true;
+		finders = [
+			{ frame: '#0b0b0d', eye: '#ff6363' },
+			{ frame: '#0b0b0d', eye: '#ff6363' },
+			{ frame: '#0b0b0d', eye: '#ff6363' }
+		];
+		logoOn = true;
+		logoSrc = DEFAULT_LOGO;
+		logoName = 'Default icon';
+		logoSize = 22;
+		logoShape = 'circle';
+		plate = true;
+		autoColorFromLogo = true;
+		margin = 3;
+		ecl = 'M';
+		exportSize = 2048;
+		showSavedToast = false;
+	}
 
 	let logoActive = $derived(logoOn && !!logoSrc);
 	let effectiveEcl = $derived<ErrorCorrectionLevel>(logoActive ? 'H' : ecl);
@@ -878,3 +965,32 @@
 		</footer>
 	</main>
 </div>
+
+{#if showSavedToast}
+	<div
+		class="fixed bottom-4 right-4 z-50 glass rounded-xl px-4 py-3 shadow-xl border border-white/15 flex items-center gap-3 max-w-sm"
+		role="status"
+		aria-live="polite"
+	>
+		<div class="min-w-0 flex-1">
+			<p class="text-[12px] text-white/90 leading-snug">
+				Your QR settings are auto-saved in this browser.
+			</p>
+		</div>
+		<button
+			type="button"
+			class="text-[12px] font-medium text-red-400 hover:text-red-300 shrink-0 cursor-pointer"
+			onclick={handleClearSavedData}
+		>
+			Clear Data
+		</button>
+		<button
+			type="button"
+			class="text-white/40 hover:text-white text-sm leading-none px-1 cursor-pointer"
+			onclick={() => (showSavedToast = false)}
+			aria-label="Close notification"
+		>
+			×
+		</button>
+	</div>
+{/if}
