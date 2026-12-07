@@ -1,844 +1,1865 @@
 <!DOCTYPE html>
 <html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QR Studio — Ubah link jadi QR code</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script>
-  tailwind.config = {
-    theme: {
-      extend: {
-        colors: {
-          void: '#040506', ink: '#07080a', obsidian: '#111214', graphite: '#1b1c1e',
-          smoke: '#6a6b6c', ash: '#9c9c9d', mist: '#e6e6e6', iron: '#454647',
-          slate2: '#2f3031', coral: '#ff6363'
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>QR Studio — Ubah link jadi QR code</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              void: "#040506",
+              ink: "#07080a",
+              obsidian: "#111214",
+              graphite: "#1b1c1e",
+              smoke: "#6a6b6c",
+              ash: "#9c9c9d",
+              mist: "#e6e6e6",
+              iron: "#454647",
+              slate2: "#2f3031",
+              coral: "#ff6363" /*  */,
+            },
+            fontFamily: {
+              sans: [
+                "Inter",
+                "ui-sans-serif",
+                "system-ui",
+                "-apple-system",
+                "Segoe UI",
+                "Roboto",
+                "sans-serif",
+              ],
+              mono: [
+                '"Geist Mono"',
+                "ui-monospace",
+                "SFMono-Regular",
+                "Menlo",
+                "monospace",
+              ],
+            },
+          },
         },
-        fontFamily: {
-          sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
-          mono: ['"Geist Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+      };
+    </script>
+    <style>
+      :root {
+        --void: #040506;
+        --ink: #07080a;
+        --obsidian: #111214;
+        --graphite: #1b1c1e;
+        --smoke: #6a6b6c;
+        --ash: #9c9c9d;
+        --mist: #e6e6e6;
+        --iron: #454647;
+        --slate: #2f3031;
+        --line: #363739;
+        --coral: #ff6363;
+        --key: rgba(255, 255, 255, 0.05) 0 1px 0 0 inset,
+          rgba(255, 255, 255, 0.25) 0 0 0 1px,
+          rgba(0, 0, 0, 0.2) 0 -1px 0 0 inset;
+      }
+      html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        background: var(--void);
+        color: #fff;
+        font-family: "Inter", ui-sans-serif, system-ui, -apple-system,
+          "Segoe UI", Roboto, sans-serif;
+        font-feature-settings: "calt", "kern", "liga", "ss03";
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+      ::selection {
+        background: rgba(255, 99, 99, 0.35);
+      }
+
+      /* Hero atmosphere */
+      .hero-glow {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 640px;
+        overflow: hidden;
+        pointer-events: none;
+        -webkit-mask-image: linear-gradient(#000 40%, transparent);
+        mask-image: linear-gradient(#000 40%, transparent);
+      }
+      .hero-glow::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          55% 60% at 50% 26%,
+          rgba(4, 63, 150, 0.7),
+          rgba(6, 18, 37, 0.25) 62%,
+          transparent 78%
+        );
+      }
+      .hero-glow i {
+        position: absolute;
+        display: block;
+        background: var(--coral);
+        filter: blur(40px);
+        opacity: 0.55;
+        border-radius: 12px;
+      }
+      .hero-glow i:nth-child(1) {
+        width: 560px;
+        height: 84px;
+        left: 50%;
+        top: 150px;
+        transform: translateX(-50%) rotate(-20deg);
+      }
+      .hero-glow i:nth-child(2) {
+        width: 360px;
+        height: 56px;
+        left: calc(50% + 120px);
+        top: 240px;
+        transform: translateX(-50%) rotate(-20deg);
+        opacity: 0.35;
+      }
+
+      /* Glass nav */
+      .glass {
+        background: rgba(4, 5, 6, 0.55);
+        -webkit-backdrop-filter: blur(48px);
+        backdrop-filter: blur(48px);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+
+      /* Surfaces */
+      .card {
+        background: var(--ink);
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: var(--key);
+      }
+      @media (max-width: 480px) {
+        .card {
+          padding: 20px;
         }
       }
-    }
-  }
-</script>
-<style>
-  :root{
-    --void:#040506; --ink:#07080a; --obsidian:#111214; --graphite:#1b1c1e;
-    --smoke:#6a6b6c; --ash:#9c9c9d; --mist:#e6e6e6; --iron:#454647; --slate:#2f3031;
-    --line:#363739; --coral:#ff6363;
-    --key: rgba(255,255,255,.05) 0 1px 0 0 inset, rgba(255,255,255,.25) 0 0 0 1px, rgba(0,0,0,.2) 0 -1px 0 0 inset;
-  }
-  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-  body{background:var(--void);color:#fff;font-family:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-    font-feature-settings:'calt','kern','liga','ss03';-webkit-font-smoothing:antialiased;overflow-x:hidden}
-  ::selection{background:rgba(255,99,99,.35)}
+      .eyebrow {
+        font-size: 11px;
+        line-height: 1;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        color: var(--smoke);
+        font-weight: 500;
+      }
+      .card-title {
+        font-size: 20px;
+        font-weight: 500;
+        letter-spacing: 0.2px;
+        line-height: 1.2;
+      }
+      .hint {
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--smoke);
+      }
+      .mono {
+        font-family: "Geist Mono", ui-monospace, Menlo, monospace;
+      }
+      .divider {
+        height: 1px;
+        background: var(--graphite);
+        margin: 20px 0;
+      }
 
-  /* Hero atmosphere */
-  .hero-glow{position:absolute;left:0;right:0;top:0;height:640px;overflow:hidden;pointer-events:none;
-    -webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
-  .hero-glow::before{content:"";position:absolute;inset:0;
-    background:radial-gradient(55% 60% at 50% 26%,rgba(4,63,150,.7),rgba(6,18,37,.25) 62%,transparent 78%)}
-  .hero-glow i{position:absolute;display:block;background:var(--coral);filter:blur(40px);opacity:.55;border-radius:12px}
-  .hero-glow i:nth-child(1){width:560px;height:84px;left:50%;top:150px;transform:translateX(-50%) rotate(-20deg)}
-  .hero-glow i:nth-child(2){width:360px;height:56px;left:calc(50% + 120px);top:240px;transform:translateX(-50%) rotate(-20deg);opacity:.35}
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: var(--mist);
+        color: var(--iron);
+        font-size: 13px;
+        font-weight: 500;
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 0;
+        cursor: pointer;
+        box-shadow: rgba(0, 0, 0, 0.03) 0 7px 3px 0,
+          rgba(0, 0, 0, 0.25) 0 4px 4px 0;
+        transition: background 0.15s, opacity 0.15s;
+      }
+      .btn:hover {
+        background: #fff;
+      }
+      .btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      .btn-dark {
+        background: var(--obsidian);
+        color: #fff;
+        box-shadow: rgba(255, 255, 255, 0.1) 0 1px 0 0 inset,
+          var(--slate) 0 0 0 1px;
+      }
+      .btn-dark:hover {
+        background: var(--graphite);
+      }
+      .btn-lg {
+        padding: 12px 16px;
+        font-size: 14px;
+      }
+      :focus-visible {
+        outline: 2px solid var(--ash);
+        outline-offset: 2px;
+      }
 
-  /* Glass nav */
-  .glass{background:rgba(4,5,6,.55);-webkit-backdrop-filter:blur(48px);backdrop-filter:blur(48px);border:1px solid var(--line);border-radius:8px}
+      /* Inputs */
+      .field,
+      .select {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.05);
+        color: #fff;
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 16px;
+        box-shadow: rgba(255, 255, 255, 0.06) 0 0 0 1px inset;
+      }
+      .field::placeholder {
+        color: var(--ash);
+      }
+      .field:focus,
+      .select:focus {
+        outline: none;
+        box-shadow: var(--ash) 0 0 0 1px inset;
+      }
+      .select {
+        appearance: none;
+        -webkit-appearance: none;
+        font-size: 13px;
+        font-weight: 500;
+        padding-right: 28px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239c9c9d' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+      }
+      .select option {
+        background: #111214;
+        color: #fff;
+      }
+      .badge {
+        display: inline-block;
+        background: var(--graphite);
+        color: #fff;
+        border-radius: 6px;
+        padding: 2px 6px;
+        font-size: 11px;
+      }
 
-  /* Surfaces */
-  .card{background:var(--ink);border-radius:16px;padding:24px;box-shadow:var(--key)}
-  @media (max-width:480px){.card{padding:20px}}
-  .eyebrow{font-size:11px;line-height:1;letter-spacing:.8px;text-transform:uppercase;color:var(--smoke);font-weight:500}
-  .card-title{font-size:20px;font-weight:500;letter-spacing:.2px;line-height:1.2}
-  .hint{font-size:12px;line-height:1.5;color:var(--smoke)}
-  .mono{font-family:'Geist Mono',ui-monospace,Menlo,monospace}
-  .divider{height:1px;background:var(--graphite);margin:20px 0}
+      /* Range */
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 4px;
+        background: var(--graphite);
+        border-radius: 99px;
+        outline-offset: 6px;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--mist);
+        box-shadow: 0 0 0 3px var(--ink), 0 2px 4px rgba(0, 0, 0, 0.5);
+        cursor: pointer;
+      }
+      input[type="range"]::-moz-range-thumb {
+        width: 16px;
+        height: 16px;
+        border: 0;
+        border-radius: 50%;
+        background: var(--mist);
+        cursor: pointer;
+      }
 
-  /* Buttons */
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--mist);color:var(--iron);
-    font-size:13px;font-weight:500;padding:8px 12px;border-radius:8px;border:0;cursor:pointer;
-    box-shadow:rgba(0,0,0,.03) 0 7px 3px 0,rgba(0,0,0,.25) 0 4px 4px 0;transition:background .15s,opacity .15s}
-  .btn:hover{background:#fff}
-  .btn:disabled{opacity:.4;cursor:not-allowed}
-  .btn-dark{background:var(--obsidian);color:#fff;box-shadow:rgba(255,255,255,.1) 0 1px 0 0 inset,var(--slate) 0 0 0 1px}
-  .btn-dark:hover{background:var(--graphite)}
-  .btn-lg{padding:12px 16px;font-size:14px}
-  :focus-visible{outline:2px solid var(--ash);outline-offset:2px}
+      /* Switch */
+      .switch {
+        position: relative;
+        flex: none;
+        width: 36px;
+        height: 20px;
+        border-radius: 99px;
+        background: var(--graphite);
+        border: 1px solid var(--slate);
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .switch::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--ash);
+        transition: transform 0.15s, background 0.15s;
+      }
+      .switch[aria-checked="true"] {
+        background: var(--mist);
+        border-color: var(--mist);
+      }
+      .switch[aria-checked="true"]::after {
+        transform: translateX(16px);
+        background: var(--iron);
+      }
 
-  /* Inputs */
-  .field,.select{width:100%;background:rgba(255,255,255,.05);color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:16px;
-    box-shadow:rgba(255,255,255,.06) 0 0 0 1px inset}
-  .field::placeholder{color:var(--ash)}
-  .field:focus,.select:focus{outline:none;box-shadow:var(--ash) 0 0 0 1px inset}
-  .select{appearance:none;-webkit-appearance:none;font-size:13px;font-weight:500;padding-right:28px;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239c9c9d' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");
-    background-repeat:no-repeat;background-position:right 10px center}
-  .select option{background:#111214;color:#fff}
-  .badge{display:inline-block;background:var(--graphite);color:#fff;border-radius:6px;padding:2px 6px;font-size:11px}
+      /* Segmented */
+      .seg {
+        display: flex;
+        background: var(--obsidian);
+        border-radius: 8px;
+        padding: 2px;
+        gap: 2px;
+        box-shadow: rgba(255, 255, 255, 0.05) 0 0 0 1px inset;
+      }
+      .seg button {
+        flex: 1;
+        border: 0;
+        background: transparent;
+        color: var(--ash);
+        font-size: 13px;
+        font-weight: 500;
+        padding: 6px 8px;
+        border-radius: 6px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .seg button:hover {
+        color: #fff;
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--graphite);
+        color: #fff;
+        box-shadow: rgba(255, 255, 255, 0.1) 0 1px 0 0 inset;
+      }
 
-  /* Range */
-  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;background:var(--graphite);border-radius:99px;outline-offset:6px}
-  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--mist);
-    box-shadow:0 0 0 3px var(--ink),0 2px 4px rgba(0,0,0,.5);cursor:pointer}
-  input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--mist);cursor:pointer}
+      /* Style tiles */
+      .tile {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 8px;
+        background: var(--obsidian);
+        border: 0;
+        border-radius: 12px;
+        cursor: pointer;
+        color: var(--ash);
+        font-size: 12px;
+        font-weight: 500;
+        box-shadow: rgba(255, 255, 255, 0.05) 0 0 0 1px inset;
+        transition: box-shadow 0.15s, color 0.15s;
+      }
+      .tile:hover {
+        color: #fff;
+        box-shadow: rgba(255, 255, 255, 0.2) 0 0 0 1px inset;
+      }
+      .tile[aria-pressed="true"] {
+        color: #fff;
+        box-shadow: #fff 0 0 0 1.5px inset;
+      }
+      .tile .thumb {
+        background: #fff;
+        border-radius: 8px;
+        overflow: hidden;
+        aspect-ratio: 1;
+      }
+      .tile .thumb svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
 
-  /* Switch */
-  .switch{position:relative;flex:none;width:36px;height:20px;border-radius:99px;background:var(--graphite);border:1px solid var(--slate);cursor:pointer;transition:background .15s}
-  .switch::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--ash);transition:transform .15s,background .15s}
-  .switch[aria-checked=true]{background:var(--mist);border-color:var(--mist)}
-  .switch[aria-checked=true]::after{transform:translateX(16px);background:var(--iron)}
+      /* Colors */
+      .cf {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+      }
+      .cf input[type="color"] {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+        flex: none;
+        border-radius: 8px;
+      }
+      .cf input[type="color"]::-webkit-color-swatch-wrapper {
+        padding: 0;
+      }
+      .cf input[type="color"]::-webkit-color-swatch {
+        border: 0;
+        border-radius: 8px;
+        box-shadow: rgba(255, 255, 255, 0.3) 0 0 0 1px inset;
+      }
+      .cf input[type="color"]::-moz-color-swatch {
+        border: 0;
+        border-radius: 8px;
+      }
+      .cf .hex {
+        font-size: 12px;
+        color: var(--ash);
+        text-transform: uppercase;
+      }
+      .cf .cap {
+        font-size: 11px;
+        color: var(--smoke);
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--obsidian);
+        border: 0;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 500;
+        padding: 6px 10px;
+        border-radius: 99px;
+        cursor: pointer;
+        box-shadow: rgba(255, 255, 255, 0.08) 0 0 0 1px inset;
+      }
+      .chip:hover {
+        background: var(--graphite);
+      }
+      .chip i {
+        display: block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+      }
+      .frow {
+        display: grid;
+        grid-template-columns: 92px 1fr 1fr;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+        border-top: 1px solid var(--graphite);
+      }
+      .frow:first-child {
+        border-top: 0;
+      }
+      .frow .fname {
+        font-size: 13px;
+        color: #fff;
+      }
+      @media (max-width: 420px) {
+        .frow {
+          grid-template-columns: 1fr 1fr;
+        }
+        .frow .fname {
+          grid-column: 1/-1;
+        }
+      }
 
-  /* Segmented */
-  .seg{display:flex;background:var(--obsidian);border-radius:8px;padding:2px;gap:2px;box-shadow:rgba(255,255,255,.05) 0 0 0 1px inset}
-  .seg button{flex:1;border:0;background:transparent;color:var(--ash);font-size:13px;font-weight:500;padding:6px 8px;border-radius:6px;cursor:pointer;white-space:nowrap}
-  .seg button:hover{color:#fff}
-  .seg button[aria-pressed=true]{background:var(--graphite);color:#fff;box-shadow:rgba(255,255,255,.1) 0 1px 0 0 inset}
+      /* Dropzone */
+      .drop {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px;
+        border-radius: 12px;
+        background: var(--obsidian);
+        cursor: pointer;
+        box-shadow: var(--slate) 0 0 0 1px inset;
+        transition: box-shadow 0.15s, background 0.15s;
+      }
+      .drop:hover,
+      .drop.over {
+        background: var(--graphite);
+        box-shadow: var(--ash) 0 0 0 1px inset;
+      }
+      .logo-prev {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        background: #fff;
+        flex: none;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+      }
+      .logo-prev img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+      }
 
-  /* Style tiles */
-  .tile{display:flex;flex-direction:column;gap:8px;padding:8px;background:var(--obsidian);border:0;border-radius:12px;cursor:pointer;color:var(--ash);
-    font-size:12px;font-weight:500;box-shadow:rgba(255,255,255,.05) 0 0 0 1px inset;transition:box-shadow .15s,color .15s}
-  .tile:hover{color:#fff;box-shadow:rgba(255,255,255,.2) 0 0 0 1px inset}
-  .tile[aria-pressed=true]{color:#fff;box-shadow:#fff 0 0 0 1.5px inset}
-  .tile .thumb{background:#fff;border-radius:8px;overflow:hidden;aspect-ratio:1}
-  .tile .thumb svg{display:block;width:100%;height:100%}
-
-  /* Colors */
-  .cf{display:flex;align-items:center;gap:8px;cursor:pointer}
-  .cf input[type=color]{-webkit-appearance:none;appearance:none;width:28px;height:28px;padding:0;border:0;background:none;cursor:pointer;flex:none;border-radius:8px}
-  .cf input[type=color]::-webkit-color-swatch-wrapper{padding:0}
-  .cf input[type=color]::-webkit-color-swatch{border:0;border-radius:8px;box-shadow:rgba(255,255,255,.3) 0 0 0 1px inset}
-  .cf input[type=color]::-moz-color-swatch{border:0;border-radius:8px}
-  .cf .hex{font-size:12px;color:var(--ash);text-transform:uppercase}
-  .cf .cap{font-size:11px;color:var(--smoke)}
-  .chip{display:inline-flex;align-items:center;gap:8px;background:var(--obsidian);border:0;color:#fff;font-size:12px;font-weight:500;padding:6px 10px;border-radius:99px;cursor:pointer;
-    box-shadow:rgba(255,255,255,.08) 0 0 0 1px inset}
-  .chip:hover{background:var(--graphite)}
-  .chip i{display:block;width:12px;height:12px;border-radius:50%}
-  .frow{display:grid;grid-template-columns:92px 1fr 1fr;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--graphite)}
-  .frow:first-child{border-top:0}
-  .frow .fname{font-size:13px;color:#fff}
-  @media (max-width:420px){.frow{grid-template-columns:1fr 1fr;} .frow .fname{grid-column:1/-1}}
-
-  /* Dropzone */
-  .drop{display:flex;align-items:center;gap:14px;padding:14px;border-radius:12px;background:var(--obsidian);cursor:pointer;
-    box-shadow:var(--slate) 0 0 0 1px inset;transition:box-shadow .15s,background .15s}
-  .drop:hover,.drop.over{background:var(--graphite);box-shadow:var(--ash) 0 0 0 1px inset}
-  .logo-prev{width:48px;height:48px;border-radius:10px;background:#fff;flex:none;overflow:hidden;display:grid;place-items:center}
-  .logo-prev img{max-width:100%;max-height:100%;object-fit:contain}
-
-  /* Preview */
-  .qr-wrap{border-radius:12px;overflow:hidden;box-shadow:rgba(255,255,255,.1) 0 0 0 1px;background:#fff}
-  .qr-wrap.checker{background-color:#fff;background-image:linear-gradient(45deg,#d9d9d9 25%,transparent 25%,transparent 75%,#d9d9d9 75%),linear-gradient(45deg,#d9d9d9 25%,transparent 25%,transparent 75%,#d9d9d9 75%);background-size:16px 16px;background-position:0 0,8px 8px}
-  .qr-wrap svg{display:block;width:100%;height:auto}
-  .off{opacity:.4;pointer-events:none}
-  .err{background:#452324;color:#ffb3b3;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.5}
-  .warn{color:#ffcf99;font-size:12px;line-height:1.5}
-</style>
-</head>
-<body>
-
-<!-- NAV -->
-<header class="fixed top-4 inset-x-0 z-50 px-4">
-  <nav class="glass mx-auto max-w-[1200px] h-12 px-4 flex items-center justify-between" aria-label="Navigasi utama">
-    <a href="#" class="flex items-center gap-2" aria-label="QR Studio">
-      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0l8 8-8 8-8-8z" fill="#ff6363"/><path d="M8 5l3 3-3 3-3-3z" fill="#040506"/></svg>
-      <span class="text-[13px] font-medium">QR Studio</span>
-    </a>
-    <div class="hidden md:flex items-center gap-6 text-[13px] font-medium text-ash">
-      <a class="hover:text-white transition-colors" href="#gaya">Gaya</a>
-      <a class="hover:text-white transition-colors" href="#warna">Warna</a>
-      <a class="hover:text-white transition-colors" href="#logo">Logo</a>
-      <a class="hover:text-white transition-colors" href="#lanjutan">Lanjutan</a>
-    </div>
-    <button id="navDl" class="btn" type="button">
-      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>
-      Download
-    </button>
-  </nav>
-</header>
-
-<div class="relative">
-  <div class="hero-glow" aria-hidden="true"><i></i><i></i></div>
-
-  <main class="relative mx-auto max-w-[1200px] px-4 sm:px-6 pb-20">
-
-    <!-- HERO -->
-    <section class="pt-32 sm:pt-40 text-center">
-      <p class="eyebrow">QR Studio</p>
-      <h1 class="mt-4 font-normal text-white mx-auto" style="font-size:clamp(34px,6.2vw,56px);line-height:1.12;letter-spacing:.004em">Ubah link jadi QR code.</h1>
-      <p class="mt-4 mx-auto max-w-[520px] text-ash text-base leading-relaxed">Buat QR code beresolusi tinggi dengan logo di tengah, warna sudut custom, dan beragam gaya — semuanya diproses di browser Anda.</p>
-
-      <div class="mx-auto mt-10 max-w-[720px] text-left">
-        <label for="url" class="eyebrow block mb-2">Link atau teks</label>
-        <input id="url" class="field" style="padding:14px 16px;font-size:16px;border-radius:12px" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://contoh.com/halaman-anda">
-        <p class="hint mono mt-2 break-all" id="encoded" style="min-height:18px"></p>
-      </div>
-    </section>
-
-    <!-- APP -->
-    <div class="mt-12 grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px] items-start">
-
-      <!-- PREVIEW -->
-      <aside class="order-first lg:order-last lg:sticky lg:top-24">
-        <div class="card">
-          <div class="flex items-center justify-between mb-4">
-            <span class="eyebrow">Pratinjau</span>
-            <span class="badge mono" id="metaBadge">—</span>
-          </div>
-          <div id="qrWrap" class="qr-wrap mx-auto" style="max-width:420px"></div>
-          <div id="errBox" class="err mt-4 hidden" role="alert"></div>
-          <div id="warnBox" class="warn mt-3 hidden"></div>
-
-          <div class="divider"></div>
-
-          <div class="grid grid-cols-[1fr_auto] gap-3 items-end">
-            <div>
-              <label for="exportSize" class="eyebrow block mb-2">Resolusi PNG</label>
-              <select id="exportSize" class="select">
-                <option value="512">512 × 512 px</option>
-                <option value="1024">1024 × 1024 px</option>
-                <option value="2048" selected>2048 × 2048 px — HD</option>
-                <option value="4096">4096 × 4096 px — Cetak</option>
-              </select>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3 mt-3">
-            <button id="dlPng" class="btn btn-lg" type="button">
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>
-              PNG
-            </button>
-            <button id="dlSvg" class="btn btn-dark btn-lg" type="button">
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>
-              SVG vektor
-            </button>
-          </div>
+      /* Preview */
+      .qr-wrap {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: rgba(255, 255, 255, 0.1) 0 0 0 1px;
+        background: #fff;
+      }
+      .qr-wrap.checker {
+        background-color: #fff;
+        background-image: linear-gradient(
+            45deg,
+            #d9d9d9 25%,
+            transparent 25%,
+            transparent 75%,
+            #d9d9d9 75%
+          ),
+          linear-gradient(
+            45deg,
+            #d9d9d9 25%,
+            transparent 25%,
+            transparent 75%,
+            #d9d9d9 75%
+          );
+        background-size: 16px 16px;
+        background-position: 0 0, 8px 8px;
+      }
+      .qr-wrap svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .off {
+        opacity: 0.4;
+        pointer-events: none;
+      }
+      .err {
+        background: #452324;
+        color: #ffb3b3;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      .warn {
+        color: #ffcf99;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- NAV -->
+    <header class="fixed top-4 inset-x-0 z-50 px-4">
+      <nav
+        class="glass mx-auto max-w-[1200px] h-12 px-4 flex items-center justify-between"
+        aria-label="Navigasi utama"
+      >
+        <a href="#" class="flex items-center gap-2" aria-label="QR Studio">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 0l8 8-8 8-8-8z" fill="#ff6363" />
+            <path d="M8 5l3 3-3 3-3-3z" fill="#040506" />
+          </svg>
+          <span class="text-[13px] font-medium">QR Studio</span>
+        </a>
+        <div
+          class="hidden md:flex items-center gap-6 text-[13px] font-medium text-ash"
+        >
+          <a class="hover:text-white transition-colors" href="#gaya">Gaya</a>
+          <a class="hover:text-white transition-colors" href="#warna">Warna</a>
+          <a class="hover:text-white transition-colors" href="#logo">Logo</a>
+          <a class="hover:text-white transition-colors" href="#lanjutan"
+            >Lanjutan</a
+          >
         </div>
-      </aside>
+        <button id="navDl" class="btn" type="button">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M8 2v8M4.5 7 8 10.5 11.5 7M3 13.5h10" />
+          </svg>
+          Download
+        </button>
+      </nav>
+    </header>
 
-      <!-- CONTROLS -->
-      <div class="space-y-6 min-w-0">
+    <div class="relative">
+      <div class="hero-glow" aria-hidden="true"><i></i><i></i></div>
 
-        <!-- GAYA -->
-        <section id="gaya" class="card scroll-mt-24">
-          <span class="eyebrow">01 — Gaya</span>
-          <h2 class="card-title mt-2">Pilih gaya QR code</h2>
-          <div id="styleGrid" class="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-3 xl:grid-cols-6 gap-3 mt-5"></div>
+      <main class="relative mx-auto max-w-[1200px] px-4 sm:px-6 pb-20">
+        <!-- HERO -->
+        <section class="pt-32 sm:pt-40 text-center">
+          <p class="eyebrow">QR Studio</p>
+          <h1
+            class="mt-4 font-normal text-white mx-auto"
+            style="
+              font-size: clamp(34px, 6.2vw, 56px);
+              line-height: 1.12;
+              letter-spacing: 0.004em;
+            "
+          >
+            Ubah link jadi QR code.
+          </h1>
+          <p
+            class="mt-4 mx-auto max-w-[520px] text-ash text-base leading-relaxed"
+          >
+            Buat QR code beresolusi tinggi dengan logo di tengah, warna sudut
+            custom, dan beragam gaya — semuanya diproses di browser Anda.
+          </p>
 
-          <div class="mt-6">
-            <span class="eyebrow block mb-2">Bentuk 3 kotak sudut</span>
-            <div class="seg" data-seg="finderShape" role="group" aria-label="Bentuk kotak sudut">
-              <button type="button" data-v="square">Kotak</button>
-              <button type="button" data-v="rounded">Rounded</button>
-              <button type="button" data-v="circle">Lingkaran</button>
-            </div>
+          <div class="mx-auto mt-10 max-w-[720px] text-left">
+            <label for="url" class="eyebrow block mb-2">Link atau teks</label>
+            <input
+              id="url"
+              class="field"
+              style="padding: 14px 16px; font-size: 16px; border-radius: 12px"
+              type="text"
+              inputmode="url"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="https://contoh.com/halaman-anda"
+            />
+            <p
+              class="hint mono mt-2 break-all"
+              id="encoded"
+              style="min-height: 18px"
+            ></p>
           </div>
         </section>
 
-        <!-- WARNA -->
-        <section id="warna" class="card scroll-mt-24">
-          <span class="eyebrow">02 — Warna</span>
-          <h2 class="card-title mt-2">Warna QR & kotak sudut</h2>
+        <!-- APP -->
+        <div
+          class="mt-12 grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px] items-start"
+        >
+          <!-- PREVIEW -->
+          <aside class="order-first lg:order-last lg:sticky lg:top-24">
+            <div class="card">
+              <div class="flex items-center justify-between mb-4">
+                <span class="eyebrow">Pratinjau</span>
+                <span class="badge mono" id="metaBadge">—</span>
+              </div>
+              <div
+                id="qrWrap"
+                class="qr-wrap mx-auto"
+                style="max-width: 420px"
+              ></div>
+              <div id="errBox" class="err mt-4 hidden" role="alert"></div>
+              <div id="warnBox" class="warn mt-3 hidden"></div>
 
-          <div class="mt-5">
-            <span class="eyebrow block mb-2">Preset cepat</span>
-            <div id="presets" class="flex flex-wrap gap-2"></div>
-          </div>
+              <div class="divider"></div>
 
-          <div class="grid sm:grid-cols-2 gap-5 mt-6">
-            <div>
-              <span class="eyebrow block mb-2">Warna titik</span>
-              <label class="cf"><input type="color" id="fg"><span class="hex mono"></span></label>
+              <div class="grid grid-cols-[1fr_auto] gap-3 items-end">
+                <div>
+                  <label for="exportSize" class="eyebrow block mb-2"
+                    >Resolusi PNG</label
+                  >
+                  <select id="exportSize" class="select">
+                    <option value="512">512 × 512 px</option>
+                    <option value="1024">1024 × 1024 px</option>
+                    <option value="2048" selected>2048 × 2048 px — HD</option>
+                    <option value="4096">4096 × 4096 px — Cetak</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3 mt-3">
+                <button id="dlPng" class="btn btn-lg" type="button">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M8 2v8M4.5 7 8 10.5 11.5 7M3 13.5h10" />
+                  </svg>
+                  PNG
+                </button>
+                <button id="dlSvg" class="btn btn-dark btn-lg" type="button">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M8 2v8M4.5 7 8 10.5 11.5 7M3 13.5h10" />
+                  </svg>
+                  SVG vektor
+                </button>
+              </div>
             </div>
-            <div>
-              <div class="flex items-center justify-between gap-3 mb-2">
-                <span class="eyebrow">Warna latar</span>
-                <label class="flex items-center gap-2 text-[12px] text-ash cursor-pointer">Transparan
-                  <button type="button" role="switch" class="switch" id="swTransparent" aria-checked="false" aria-label="Latar transparan"></button>
+          </aside>
+
+          <!-- CONTROLS -->
+          <div class="space-y-6 min-w-0">
+            <!-- GAYA -->
+            <section id="gaya" class="card scroll-mt-24">
+              <span class="eyebrow">01 — Gaya</span>
+              <h2 class="card-title mt-2">Pilih gaya QR code</h2>
+              <div
+                id="styleGrid"
+                class="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-3 xl:grid-cols-6 gap-3 mt-5"
+              ></div>
+
+              <div class="mt-6">
+                <span class="eyebrow block mb-2">Bentuk 3 kotak sudut</span>
+                <div
+                  class="seg"
+                  data-seg="finderShape"
+                  role="group"
+                  aria-label="Bentuk kotak sudut"
+                >
+                  <button type="button" data-v="square">Kotak</button>
+                  <button type="button" data-v="rounded">Rounded</button>
+                  <button type="button" data-v="circle">Lingkaran</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- WARNA -->
+            <section id="warna" class="card scroll-mt-24">
+              <span class="eyebrow">02 — Warna</span>
+              <h2 class="card-title mt-2">Warna QR & kotak sudut</h2>
+
+              <div class="mt-5">
+                <span class="eyebrow block mb-2">Preset cepat</span>
+                <div id="presets" class="flex flex-wrap gap-2"></div>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-5 mt-6">
+                <div>
+                  <span class="eyebrow block mb-2">Warna titik</span>
+                  <label class="cf"
+                    ><input type="color" id="fg" /><span class="hex mono"></span
+                  ></label>
+                </div>
+                <div>
+                  <div class="flex items-center justify-between gap-3 mb-2">
+                    <span class="eyebrow">Warna latar</span>
+                    <label
+                      class="flex items-center gap-2 text-[12px] text-ash cursor-pointer"
+                      >Transparan
+                      <button
+                        type="button"
+                        role="switch"
+                        class="switch"
+                        id="swTransparent"
+                        aria-checked="false"
+                        aria-label="Latar transparan"
+                      ></button>
+                    </label>
+                  </div>
+                  <label class="cf" id="bgField"
+                    ><input type="color" id="bg" /><span class="hex mono"></span
+                  ></label>
+                </div>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="flex items-center justify-between gap-4">
+                <div>
+                  <h3 class="text-[14px] font-medium">Warna kotak sudut</h3>
+                  <p class="hint mt-1">
+                    Bingkai luar dan titik tengah, per sudut.
+                  </p>
+                </div>
+                <label
+                  class="flex items-center gap-2 text-[12px] text-ash cursor-pointer flex-none"
+                  >Samakan
+                  <button
+                    type="button"
+                    role="switch"
+                    class="switch"
+                    id="swSync"
+                    aria-checked="true"
+                    aria-label="Samakan warna ketiga sudut"
+                  ></button>
                 </label>
               </div>
-              <label class="cf" id="bgField"><input type="color" id="bg"><span class="hex mono"></span></label>
-            </div>
-          </div>
+              <div id="finderRows" class="mt-3"></div>
+            </section>
 
-          <div class="divider"></div>
-
-          <div class="flex items-center justify-between gap-4">
-            <div>
-              <h3 class="text-[14px] font-medium">Warna kotak sudut</h3>
-              <p class="hint mt-1">Bingkai luar dan titik tengah, per sudut.</p>
-            </div>
-            <label class="flex items-center gap-2 text-[12px] text-ash cursor-pointer flex-none">Samakan
-              <button type="button" role="switch" class="switch" id="swSync" aria-checked="true" aria-label="Samakan warna ketiga sudut"></button>
-            </label>
-          </div>
-          <div id="finderRows" class="mt-3"></div>
-        </section>
-
-        <!-- LOGO -->
-        <section id="logo" class="card scroll-mt-24">
-          <div class="flex items-start justify-between gap-4">
-            <div>
-              <span class="eyebrow">03 — Logo</span>
-              <h2 class="card-title mt-2">Icon di tengah QR</h2>
-            </div>
-            <button type="button" role="switch" class="switch mt-1" id="swLogo" aria-checked="true" aria-label="Aktifkan logo di tengah"></button>
-          </div>
-
-          <div id="logoBody" class="mt-5 space-y-5">
-            <label class="drop" id="drop">
-              <span class="logo-prev"><img id="logoPrev" alt="Pratinjau logo"></span>
-              <span class="min-w-0 flex-1">
-                <span class="block text-[14px] font-medium" id="logoName">Ikon bawaan</span>
-                <span class="block hint">Klik atau seret gambar ke sini · PNG, JPG, SVG, WEBP · maks. 5 MB</span>
-              </span>
-              <input type="file" id="logoFile" accept="image/*" class="sr-only">
-            </label>
-            <button type="button" id="logoReset" class="btn btn-dark hidden">Kembali ke ikon bawaan</button>
-
-            <div>
-              <div class="flex items-center justify-between mb-3">
-                <label for="logoSize" class="eyebrow">Ukuran logo</label>
-                <span class="badge mono" id="logoSizeVal">22%</span>
+            <!-- LOGO -->
+            <section id="logo" class="card scroll-mt-24">
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <span class="eyebrow">03 — Logo</span>
+                  <h2 class="card-title mt-2">Icon di tengah QR</h2>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  class="switch mt-1"
+                  id="swLogo"
+                  aria-checked="true"
+                  aria-label="Aktifkan logo di tengah"
+                ></button>
               </div>
-              <input type="range" id="logoSize" min="10" max="30" step="1" value="22">
-            </div>
 
-            <div class="grid sm:grid-cols-2 gap-5">
-              <div>
-                <span class="eyebrow block mb-2">Bentuk logo</span>
-                <div class="seg" data-seg="logoShape" role="group" aria-label="Bentuk logo">
-                  <button type="button" data-v="circle">Bulat</button>
-                  <button type="button" data-v="rounded">Rounded</button>
-                  <button type="button" data-v="square">Kotak</button>
+              <div id="logoBody" class="mt-5 space-y-5">
+                <label class="drop" id="drop">
+                  <span class="logo-prev"
+                    ><img id="logoPrev" alt="Pratinjau logo"
+                  /></span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-[14px] font-medium" id="logoName"
+                      >Ikon bawaan</span
+                    >
+                    <span class="block hint"
+                      >Klik atau seret gambar ke sini · PNG, JPG, SVG, WEBP ·
+                      maks. 5 MB</span
+                    >
+                  </span>
+                  <input
+                    type="file"
+                    id="logoFile"
+                    accept="image/*"
+                    class="sr-only"
+                  />
+                </label>
+                <button
+                  type="button"
+                  id="logoReset"
+                  class="btn btn-dark hidden"
+                >
+                  Kembali ke ikon bawaan
+                </button>
+
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <label for="logoSize" class="eyebrow">Ukuran logo</label>
+                    <span class="badge mono" id="logoSizeVal">22%</span>
+                  </div>
+                  <input
+                    type="range"
+                    id="logoSize"
+                    min="10"
+                    max="30"
+                    step="1"
+                    value="22"
+                  />
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-5">
+                  <div>
+                    <span class="eyebrow block mb-2">Bentuk logo</span>
+                    <div
+                      class="seg"
+                      data-seg="logoShape"
+                      role="group"
+                      aria-label="Bentuk logo"
+                    >
+                      <button type="button" data-v="circle">Bulat</button>
+                      <button type="button" data-v="rounded">Rounded</button>
+                      <button type="button" data-v="square">Kotak</button>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="eyebrow">Latar logo</span>
+                      <button
+                        type="button"
+                        role="switch"
+                        class="switch"
+                        id="swPlate"
+                        aria-checked="true"
+                        aria-label="Latar di belakang logo"
+                      ></button>
+                    </div>
+                    <p class="hint">
+                      Plat berwarna latar di belakang logo agar kontras.
+                    </p>
+                  </div>
+                </div>
+                <p class="hint">
+                  Titik QR di area logo otomatis dikosongkan dan koreksi error
+                  dikunci ke level H supaya tetap terbaca.
+                </p>
+              </div>
+            </section>
+
+            <!-- LANJUTAN -->
+            <section id="lanjutan" class="card scroll-mt-24">
+              <span class="eyebrow">04 — Lanjutan</span>
+              <h2 class="card-title mt-2">Pengaturan tambahan</h2>
+              <div class="grid sm:grid-cols-2 gap-5 mt-5">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <label for="margin" class="eyebrow">Quiet zone</label>
+                    <span class="badge mono" id="marginVal">3</span>
+                  </div>
+                  <input
+                    type="range"
+                    id="margin"
+                    min="0"
+                    max="8"
+                    step="1"
+                    value="3"
+                  />
+                  <p class="hint mt-2">
+                    Jarak kosong di tepi QR (dalam modul). Standar: 4.
+                  </p>
+                </div>
+                <div>
+                  <label for="ecl" class="eyebrow block mb-3"
+                    >Koreksi error</label
+                  >
+                  <select id="ecl" class="select">
+                    <option value="L">L — 7%</option>
+                    <option value="M" selected>M — 15%</option>
+                    <option value="Q">Q — 25%</option>
+                    <option value="H">H — 30%</option>
+                  </select>
+                  <p class="hint mt-2" id="eclNote">
+                    Level lebih tinggi = QR lebih padat tapi lebih tahan rusak.
+                  </p>
                 </div>
               </div>
-              <div>
-                <div class="flex items-center justify-between mb-2">
-                  <span class="eyebrow">Latar logo</span>
-                  <button type="button" role="switch" class="switch" id="swPlate" aria-checked="true" aria-label="Latar di belakang logo"></button>
-                </div>
-                <p class="hint">Plat berwarna latar di belakang logo agar kontras.</p>
-              </div>
-            </div>
-            <p class="hint">Titik QR di area logo otomatis dikosongkan dan koreksi error dikunci ke level H supaya tetap terbaca.</p>
+            </section>
           </div>
-        </section>
+        </div>
 
-        <!-- LANJUTAN -->
-        <section id="lanjutan" class="card scroll-mt-24">
-          <span class="eyebrow">04 — Lanjutan</span>
-          <h2 class="card-title mt-2">Pengaturan tambahan</h2>
-          <div class="grid sm:grid-cols-2 gap-5 mt-5">
-            <div>
-              <div class="flex items-center justify-between mb-3">
-                <label for="margin" class="eyebrow">Quiet zone</label>
-                <span class="badge mono" id="marginVal">3</span>
-              </div>
-              <input type="range" id="margin" min="0" max="8" step="1" value="3">
-              <p class="hint mt-2">Jarak kosong di tepi QR (dalam modul). Standar: 4.</p>
-            </div>
-            <div>
-              <label for="ecl" class="eyebrow block mb-3">Koreksi error</label>
-              <select id="ecl" class="select">
-                <option value="L">L — 7%</option>
-                <option value="M" selected>M — 15%</option>
-                <option value="Q">Q — 25%</option>
-                <option value="H">H — 30%</option>
-              </select>
-              <p class="hint mt-2" id="eclNote">Level lebih tinggi = QR lebih padat tapi lebih tahan rusak.</p>
-            </div>
-          </div>
-        </section>
-      </div>
+        <footer
+          class="mt-16 text-center mono text-[12px] text-smoke tracking-[.017em]"
+        >
+          v1.0.0 &nbsp;|&nbsp; PNG hingga 4096 px &nbsp;|&nbsp; SVG vektor
+          &nbsp;|&nbsp; 100% di browser
+        </footer>
+      </main>
     </div>
 
-    <footer class="mt-16 text-center mono text-[12px] text-smoke tracking-[.017em]">
-      v1.0.0 &nbsp;|&nbsp; PNG hingga 4096 px &nbsp;|&nbsp; SVG vektor &nbsp;|&nbsp; 100% di browser
-    </footer>
-  </main>
-</div>
+    <script>
+      (function () {
+        "use strict";
+        const $ = (id) => document.getElementById(id);
 
-<script>
-(function () {
-  'use strict';
-  const $ = (id) => document.getElementById(id);
+        /* ---------- Konstanta ---------- */
+        const DEFAULT_LOGO =
+          "data:image/svg+xml;utf8," +
+          encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#ff6363"/><path d="M56 14 30 54h18l-4 32 26-40H52z" fill="#fff"/></svg>'
+          );
 
-  /* ---------- Konstanta ---------- */
-  const DEFAULT_LOGO = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#ff6363"/><path d="M56 14 30 54h18l-4 32 26-40H52z" fill="#fff"/></svg>');
+        const STYLES = [
+          { id: "square", name: "Kotak" },
+          { id: "liquid", name: "Cair" },
+          { id: "dots", name: "Titik" },
+          { id: "small", name: "Titik kecil" },
+          { id: "diamond", name: "Berlian" },
+          { id: "classy", name: "Classy" },
+        ];
 
-  const STYLES = [
-    { id: 'square',  name: 'Kotak' },
-    { id: 'liquid',  name: 'Cair' },
-    { id: 'dots',    name: 'Titik' },
-    { id: 'small',   name: 'Titik kecil' },
-    { id: 'diamond', name: 'Berlian' },
-    { id: 'classy',  name: 'Classy' }
-  ];
+        const FINDERS = [
+          { n: "Kiri atas" },
+          { n: "Kanan atas" },
+          { n: "Kiri bawah" },
+        ];
 
-  const FINDERS = [
-    { n: 'Kiri atas' },
-    { n: 'Kanan atas' },
-    { n: 'Kiri bawah' }
-  ];
+        const PRESETS = [
+          {
+            n: "Mono",
+            fg: "#0b0b0d",
+            frame: "#0b0b0d",
+            eye: "#0b0b0d",
+            dot: "#0b0b0d",
+          },
+          {
+            n: "Koral",
+            fg: "#111214",
+            frame: "#ff6363",
+            eye: "#111214",
+            dot: "#ff6363",
+          },
+          {
+            n: "Samudra",
+            fg: "#0b1f4d",
+            frame: "#143ca3",
+            eye: "#0b1f4d",
+            dot: "#143ca3",
+          },
+          {
+            n: "Hutan",
+            fg: "#0b3d2e",
+            frame: "#14804a",
+            eye: "#0b3d2e",
+            dot: "#14804a",
+          },
+          {
+            n: "Kurir",
+            fg: "#4d148c",
+            frame: "#4d148c",
+            eye: "#ff6600",
+            dot: "#ff6600",
+          },
+        ];
 
-  const PRESETS = [
-    { n: 'Mono',    fg: '#0b0b0d', frame: '#0b0b0d', eye: '#0b0b0d', dot: '#0b0b0d' },
-    { n: 'Koral',   fg: '#111214', frame: '#ff6363', eye: '#111214', dot: '#ff6363' },
-    { n: 'Samudra', fg: '#0b1f4d', frame: '#143ca3', eye: '#0b1f4d', dot: '#143ca3' },
-    { n: 'Hutan',   fg: '#0b3d2e', frame: '#14804a', eye: '#0b3d2e', dot: '#14804a' },
-    { n: 'Kurir',   fg: '#4d148c', frame: '#4d148c', eye: '#ff6600', dot: '#ff6600' }
-  ];
+        const state = {
+          url: "",
+          style: "liquid",
+          finderShape: "rounded",
+          fg: "#0b0b0d",
+          bg: "#ffffff",
+          transparent: false,
+          sync: true,
+          finders: [
+            { frame: "#0b0b0d", eye: "#ff6363" },
+            { frame: "#0b0b0d", eye: "#ff6363" },
+            { frame: "#0b0b0d", eye: "#ff6363" },
+          ],
+          logoOn: true,
+          logoSrc: DEFAULT_LOGO,
+          logoName: "Ikon bawaan",
+          logoSize: 22,
+          logoShape: "circle",
+          plate: true,
+          margin: 3,
+          ecl: "M",
+          exportSize: 2048,
+        };
 
-  const state = {
-    url: '',
-    style: 'liquid',
-    finderShape: 'rounded',
-    fg: '#0b0b0d',
-    bg: '#ffffff',
-    transparent: false,
-    sync: true,
-    finders: [
-      { frame: '#0b0b0d', eye: '#ff6363' },
-      { frame: '#0b0b0d', eye: '#ff6363' },
-      { frame: '#0b0b0d', eye: '#ff6363' }
-    ],
-    logoOn: true,
-    logoSrc: DEFAULT_LOGO,
-    logoName: 'Ikon bawaan',
-    logoSize: 22,
-    logoShape: 'circle',
-    plate: true,
-    margin: 3,
-    ecl: 'M',
-    exportSize: 2048
-  };
+        let currentSvg = "";
+        let currentText = "";
 
-  let currentSvg = '';
-  let currentText = '';
-
-  if (typeof qrcode !== 'undefined' && qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs['UTF-8']) {
-    qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
-  }
-
-  /* ---------- Util ---------- */
-  const f2 = (v) => +v.toFixed(2);
-
-  function normalize(raw) {
-    const t = raw.trim();
-    if (!t) return '';
-    if (/^[a-z][a-z0-9+.\-]*:/i.test(t)) return t;
-    if (!/\s/.test(t) && /^[^\s/]+\.[^\s/]{2,}(\/.*)?$/.test(t)) return 'https://' + t;
-    return t;
-  }
-
-  function lum(hex) {
-    const n = parseInt(hex.slice(1), 16);
-    const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
-      v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-    });
-    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-  }
-  function contrast(a, b) {
-    const l1 = lum(a), l2 = lum(b);
-    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-  }
-
-  function effFinders() {
-    return state.sync ? [state.finders[0], state.finders[0], state.finders[0]] : state.finders;
-  }
-
-  /* ---------- Generator SVG ---------- */
-  function rr(x0, y0, x1, y1, a, b, c, d) { // radius: tl, tr, br, bl
-    let p = 'M' + f2(x0 + a) + ' ' + f2(y0) + 'H' + f2(x1 - b);
-    if (b) p += 'A' + b + ' ' + b + ' 0 0 1 ' + f2(x1) + ' ' + f2(y0 + b);
-    p += 'V' + f2(y1 - c);
-    if (c) p += 'A' + c + ' ' + c + ' 0 0 1 ' + f2(x1 - c) + ' ' + f2(y1);
-    p += 'H' + f2(x0 + d);
-    if (d) p += 'A' + d + ' ' + d + ' 0 0 1 ' + f2(x0) + ' ' + f2(y1 - d);
-    p += 'V' + f2(y0 + a);
-    if (a) p += 'A' + a + ' ' + a + ' 0 0 1 ' + f2(x0 + a) + ' ' + f2(y0);
-    return p + 'Z';
-  }
-  function circ(cx, cy, r) {
-    return 'M' + f2(cx - r) + ' ' + f2(cy) + 'a' + f2(r) + ' ' + f2(r) + ' 0 1 0 ' + f2(2 * r) + ' 0a' + f2(r) + ' ' + f2(r) + ' 0 1 0 ' + f2(-2 * r) + ' 0Z';
-  }
-
-  function buildQR(o) {
-    const qr = qrcode(0, o.ecl);
-    qr.addData(o.text);
-    qr.make();
-
-    const n = qr.getModuleCount();
-    const S = 10;
-    const m = o.margin;
-    const T = (n + 2 * m) * S;
-    const off = m * S;
-    const logoOn = !!o.logo;
-    const mid = n / 2;
-    const L = logoOn ? o.logo.size * n : 0;
-    const plateHalf = L / 2 + 0.7;
-
-    const inLogo = (r, c) => {
-      if (!logoOn) return false;
-      const dx = c + 0.5 - mid, dy = r + 0.5 - mid, lim = plateHalf + 0.5;
-      return o.logo.shape === 'circle' ? Math.hypot(dx, dy) < lim : Math.max(Math.abs(dx), Math.abs(dy)) < lim;
-    };
-    const fz = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
-    const dark = (r, c) => r >= 0 && c >= 0 && r < n && c < n && qr.isDark(r, c) && !fz(r, c) && !inLogo(r, c);
-
-    let d = '';
-    const R = S / 2, e = 0.2;
-    for (let r = 0; r < n; r++) {
-      for (let c = 0; c < n; c++) {
-        if (!dark(r, c)) continue;
-        const x = off + c * S, y = off + r * S;
-        const up = dark(r - 1, c), dn = dark(r + 1, c), lf = dark(r, c - 1), rt = dark(r, c + 1);
-        switch (o.style) {
-          case 'dots':
-            d += circ(x + R, y + R, S * 0.46); break;
-          case 'small':
-            d += circ(x + R, y + R, S * 0.3); break;
-          case 'diamond': {
-            const h = S * 0.54, cx = x + R, cy = y + R;
-            d += 'M' + f2(cx) + ' ' + f2(cy - h) + 'L' + f2(cx + h) + ' ' + f2(cy) + 'L' + f2(cx) + ' ' + f2(cy + h) + 'L' + f2(cx - h) + ' ' + f2(cy) + 'Z';
-            break;
-          }
-          case 'liquid':
-            d += rr(x - (lf ? e : 0), y - (up ? e : 0), x + S + (rt ? e : 0), y + S + (dn ? e : 0),
-              (!up && !lf) ? R : 0, (!up && !rt) ? R : 0, (!dn && !rt) ? R : 0, (!dn && !lf) ? R : 0);
-            break;
-          case 'classy':
-            d += rr(x - (lf ? e : 0), y - (up ? e : 0), x + S + (rt ? e : 0), y + S + (dn ? e : 0),
-              (!up && !lf) ? R : 0, 0, (!dn && !rt) ? R : 0, 0);
-            break;
-          default:
-            d += rr(x - (lf ? e : 0), y - (up ? e : 0), x + S + (rt ? e : 0), y + S + (dn ? e : 0), 0, 0, 0, 0);
+        if (
+          typeof qrcode !== "undefined" &&
+          qrcode.stringToBytesFuncs &&
+          qrcode.stringToBytesFuncs["UTF-8"]
+        ) {
+          qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
         }
-      }
-    }
 
-    // Kotak sudut
-    const pos = [[0, 0], [0, n - 7], [n - 7, 0]];
-    let fin = '';
-    pos.forEach((p, i) => {
-      const X = off + p[1] * S, Y = off + p[0] * S;
-      const col = o.finders[i];
-      if (o.finderShape === 'circle') {
-        fin += '<circle cx="' + (X + 35) + '" cy="' + (Y + 35) + '" r="30" fill="none" stroke="' + col.frame + '" stroke-width="10"/>';
-        fin += '<circle cx="' + (X + 35) + '" cy="' + (Y + 35) + '" r="15" fill="' + col.eye + '"/>';
-      } else {
-        const rx = o.finderShape === 'rounded' ? 17 : 0;
-        const ry = o.finderShape === 'rounded' ? 9 : 0;
-        fin += '<rect x="' + (X + 5) + '" y="' + (Y + 5) + '" width="60" height="60" rx="' + rx + '" fill="none" stroke="' + col.frame + '" stroke-width="10"/>';
-        fin += '<rect x="' + (X + 20) + '" y="' + (Y + 20) + '" width="30" height="30" rx="' + ry + '" fill="' + col.eye + '"/>';
-      }
-    });
+        /* ---------- Util ---------- */
+        const f2 = (v) => +v.toFixed(2);
 
-    // Logo
-    let logo = '';
-    if (logoOn) {
-      const cx = off + mid * S, cy = cx;
-      const box = L * S, ph = plateHalf * S;
-      if (o.logo.plate) {
-        const pc = o.transparent ? '#ffffff' : o.bg;
-        if (o.logo.shape === 'circle') logo += '<circle cx="' + f2(cx) + '" cy="' + f2(cy) + '" r="' + f2(ph) + '" fill="' + pc + '"/>';
-        else logo += '<rect x="' + f2(cx - ph) + '" y="' + f2(cy - ph) + '" width="' + f2(2 * ph) + '" height="' + f2(2 * ph) + '" rx="' + (o.logo.shape === 'rounded' ? f2(ph * 0.3) : 0) + '" fill="' + pc + '"/>';
-      }
-      let clip = '';
-      if (o.logo.shape === 'circle') clip = '<circle cx="' + f2(cx) + '" cy="' + f2(cy) + '" r="' + f2(box / 2) + '"/>';
-      else if (o.logo.shape === 'rounded') clip = '<rect x="' + f2(cx - box / 2) + '" y="' + f2(cy - box / 2) + '" width="' + f2(box) + '" height="' + f2(box) + '" rx="' + f2(box * 0.22) + '"/>';
-      else clip = '<rect x="' + f2(cx - box / 2) + '" y="' + f2(cy - box / 2) + '" width="' + f2(box) + '" height="' + f2(box) + '"/>';
-      logo += '<clipPath id="lclip">' + clip + '</clipPath>';
-      logo += '<image x="' + f2(cx - box / 2) + '" y="' + f2(cy - box / 2) + '" width="' + f2(box) + '" height="' + f2(box) + '" preserveAspectRatio="xMidYMid slice" clip-path="url(#lclip)" href="' + o.logo.src + '" xlink:href="' + o.logo.src + '"/>';
-    }
+        function normalize(raw) {
+          const t = raw.trim();
+          if (!t) return "";
+          if (/^[a-z][a-z0-9+.\-]*:/i.test(t)) return t;
+          if (!/\s/.test(t) && /^[^\s/]+\.[^\s/]{2,}(\/.*)?$/.test(t))
+            return "https://" + t;
+          return t;
+        }
 
-    const dim = o.px ? ' width="' + o.px + '" height="' + o.px + '"' : '';
-    return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ' + T + ' ' + T + '"' + dim + ' shape-rendering="geometricPrecision">' +
-      (o.transparent ? '' : '<rect width="' + T + '" height="' + T + '" fill="' + o.bg + '"/>') +
-      '<path d="' + d + '" fill="' + o.fg + '"/>' + fin + logo + '</svg>';
-  }
+        function lum(hex) {
+          const n = parseInt(hex.slice(1), 16);
+          const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+            v /= 255;
+            return v <= 0.03928
+              ? v / 12.92
+              : Math.pow((v + 0.055) / 1.055, 2.4);
+          });
+          return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+        }
+        function contrast(a, b) {
+          const l1 = lum(a),
+            l2 = lum(b);
+          return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+        }
 
-  function logoActive() { return state.logoOn && !!state.logoSrc; }
+        function effFinders() {
+          return state.sync
+            ? [state.finders[0], state.finders[0], state.finders[0]]
+            : state.finders;
+        }
 
-  function optsFor(text, extra) {
-    const fins = effFinders();
-    const base = {
-      text: text,
-      ecl: logoActive() ? 'H' : state.ecl,
-      style: state.style,
-      fg: state.fg,
-      bg: state.bg,
-      transparent: state.transparent,
-      margin: state.margin,
-      finderShape: state.finderShape,
-      finders: fins,
-      logo: logoActive() ? { src: state.logoSrc, size: state.logoSize / 100, shape: state.logoShape, plate: state.plate } : null
-    };
-    return Object.assign(base, extra || {});
-  }
+        /* ---------- Generator SVG ---------- */
+        function rr(x0, y0, x1, y1, a, b, c, d) {
+          // radius: tl, tr, br, bl
+          let p = "M" + f2(x0 + a) + " " + f2(y0) + "H" + f2(x1 - b);
+          if (b) p += "A" + b + " " + b + " 0 0 1 " + f2(x1) + " " + f2(y0 + b);
+          p += "V" + f2(y1 - c);
+          if (c) p += "A" + c + " " + c + " 0 0 1 " + f2(x1 - c) + " " + f2(y1);
+          p += "H" + f2(x0 + d);
+          if (d) p += "A" + d + " " + d + " 0 0 1 " + f2(x0) + " " + f2(y1 - d);
+          p += "V" + f2(y0 + a);
+          if (a) p += "A" + a + " " + a + " 0 0 1 " + f2(x0 + a) + " " + f2(y0);
+          return p + "Z";
+        }
+        function circ(cx, cy, r) {
+          return (
+            "M" +
+            f2(cx - r) +
+            " " +
+            f2(cy) +
+            "a" +
+            f2(r) +
+            " " +
+            f2(r) +
+            " 0 1 0 " +
+            f2(2 * r) +
+            " 0a" +
+            f2(r) +
+            " " +
+            f2(r) +
+            " 0 1 0 " +
+            f2(-2 * r) +
+            " 0Z"
+          );
+        }
 
-  /* ---------- UI build ---------- */
-  function buildStyleGrid() {
-    const g = $('styleGrid');
-    STYLES.forEach((s) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'tile';
-      b.dataset.id = s.id;
-      b.innerHTML = '<span class="thumb"></span><span>' + s.name + '</span>';
-      b.addEventListener('click', () => { state.style = s.id; render(); });
-      g.appendChild(b);
-    });
-  }
+        function buildQR(o) {
+          const qr = qrcode(0, o.ecl);
+          qr.addData(o.text);
+          qr.make();
 
-  function buildPresets() {
-    const box = $('presets');
-    PRESETS.forEach((p) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'chip';
-      b.innerHTML = '<i style="background:' + p.dot + '"></i>' + p.n;
-      b.addEventListener('click', () => {
-        state.fg = p.fg;
-        state.finders = [0, 1, 2].map(() => ({ frame: p.frame, eye: p.eye }));
-        state.sync = true;
+          const n = qr.getModuleCount();
+          const S = 10;
+          const m = o.margin;
+          const T = (n + 2 * m) * S;
+          const off = m * S;
+          const logoOn = !!o.logo;
+          const mid = n / 2;
+          const L = logoOn ? o.logo.size * n : 0;
+          const plateHalf = L / 2 + 0.7;
+
+          const inLogo = (r, c) => {
+            if (!logoOn) return false;
+            const dx = c + 0.5 - mid,
+              dy = r + 0.5 - mid,
+              lim = plateHalf + 0.5;
+            return o.logo.shape === "circle"
+              ? Math.hypot(dx, dy) < lim
+              : Math.max(Math.abs(dx), Math.abs(dy)) < lim;
+          };
+          const fz = (r, c) =>
+            (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
+          const dark = (r, c) =>
+            r >= 0 &&
+            c >= 0 &&
+            r < n &&
+            c < n &&
+            qr.isDark(r, c) &&
+            !fz(r, c) &&
+            !inLogo(r, c);
+
+          let d = "";
+          const R = S / 2,
+            e = 0.2;
+          for (let r = 0; r < n; r++) {
+            for (let c = 0; c < n; c++) {
+              if (!dark(r, c)) continue;
+              const x = off + c * S,
+                y = off + r * S;
+              const up = dark(r - 1, c),
+                dn = dark(r + 1, c),
+                lf = dark(r, c - 1),
+                rt = dark(r, c + 1);
+              switch (o.style) {
+                case "dots":
+                  d += circ(x + R, y + R, S * 0.46);
+                  break;
+                case "small":
+                  d += circ(x + R, y + R, S * 0.3);
+                  break;
+                case "diamond": {
+                  const h = S * 0.54,
+                    cx = x + R,
+                    cy = y + R;
+                  d +=
+                    "M" +
+                    f2(cx) +
+                    " " +
+                    f2(cy - h) +
+                    "L" +
+                    f2(cx + h) +
+                    " " +
+                    f2(cy) +
+                    "L" +
+                    f2(cx) +
+                    " " +
+                    f2(cy + h) +
+                    "L" +
+                    f2(cx - h) +
+                    " " +
+                    f2(cy) +
+                    "Z";
+                  break;
+                }
+                case "liquid":
+                  d += rr(
+                    x - (lf ? e : 0),
+                    y - (up ? e : 0),
+                    x + S + (rt ? e : 0),
+                    y + S + (dn ? e : 0),
+                    !up && !lf ? R : 0,
+                    !up && !rt ? R : 0,
+                    !dn && !rt ? R : 0,
+                    !dn && !lf ? R : 0
+                  );
+                  break;
+                case "classy":
+                  d += rr(
+                    x - (lf ? e : 0),
+                    y - (up ? e : 0),
+                    x + S + (rt ? e : 0),
+                    y + S + (dn ? e : 0),
+                    !up && !lf ? R : 0,
+                    0,
+                    !dn && !rt ? R : 0,
+                    0
+                  );
+                  break;
+                default:
+                  d += rr(
+                    x - (lf ? e : 0),
+                    y - (up ? e : 0),
+                    x + S + (rt ? e : 0),
+                    y + S + (dn ? e : 0),
+                    0,
+                    0,
+                    0,
+                    0
+                  );
+              }
+            }
+          }
+
+          // Kotak sudut
+          const pos = [
+            [0, 0],
+            [0, n - 7],
+            [n - 7, 0],
+          ];
+          let fin = "";
+          pos.forEach((p, i) => {
+            const X = off + p[1] * S,
+              Y = off + p[0] * S;
+            const col = o.finders[i];
+            if (o.finderShape === "circle") {
+              fin +=
+                '<circle cx="' +
+                (X + 35) +
+                '" cy="' +
+                (Y + 35) +
+                '" r="30" fill="none" stroke="' +
+                col.frame +
+                '" stroke-width="10"/>';
+              fin +=
+                '<circle cx="' +
+                (X + 35) +
+                '" cy="' +
+                (Y + 35) +
+                '" r="15" fill="' +
+                col.eye +
+                '"/>';
+            } else {
+              const rx = o.finderShape === "rounded" ? 17 : 0;
+              const ry = o.finderShape === "rounded" ? 9 : 0;
+              fin +=
+                '<rect x="' +
+                (X + 5) +
+                '" y="' +
+                (Y + 5) +
+                '" width="60" height="60" rx="' +
+                rx +
+                '" fill="none" stroke="' +
+                col.frame +
+                '" stroke-width="10"/>';
+              fin +=
+                '<rect x="' +
+                (X + 20) +
+                '" y="' +
+                (Y + 20) +
+                '" width="30" height="30" rx="' +
+                ry +
+                '" fill="' +
+                col.eye +
+                '"/>';
+            }
+          });
+
+          // Logo
+          let logo = "";
+          if (logoOn) {
+            const cx = off + mid * S,
+              cy = cx;
+            const box = L * S,
+              ph = plateHalf * S;
+            if (o.logo.plate) {
+              const pc = o.transparent ? "#ffffff" : o.bg;
+              if (o.logo.shape === "circle")
+                logo +=
+                  '<circle cx="' +
+                  f2(cx) +
+                  '" cy="' +
+                  f2(cy) +
+                  '" r="' +
+                  f2(ph) +
+                  '" fill="' +
+                  pc +
+                  '"/>';
+              else
+                logo +=
+                  '<rect x="' +
+                  f2(cx - ph) +
+                  '" y="' +
+                  f2(cy - ph) +
+                  '" width="' +
+                  f2(2 * ph) +
+                  '" height="' +
+                  f2(2 * ph) +
+                  '" rx="' +
+                  (o.logo.shape === "rounded" ? f2(ph * 0.3) : 0) +
+                  '" fill="' +
+                  pc +
+                  '"/>';
+            }
+            let clip = "";
+            if (o.logo.shape === "circle")
+              clip =
+                '<circle cx="' +
+                f2(cx) +
+                '" cy="' +
+                f2(cy) +
+                '" r="' +
+                f2(box / 2) +
+                '"/>';
+            else if (o.logo.shape === "rounded")
+              clip =
+                '<rect x="' +
+                f2(cx - box / 2) +
+                '" y="' +
+                f2(cy - box / 2) +
+                '" width="' +
+                f2(box) +
+                '" height="' +
+                f2(box) +
+                '" rx="' +
+                f2(box * 0.22) +
+                '"/>';
+            else
+              clip =
+                '<rect x="' +
+                f2(cx - box / 2) +
+                '" y="' +
+                f2(cy - box / 2) +
+                '" width="' +
+                f2(box) +
+                '" height="' +
+                f2(box) +
+                '"/>';
+            logo += '<clipPath id="lclip">' + clip + "</clipPath>";
+            logo +=
+              '<image x="' +
+              f2(cx - box / 2) +
+              '" y="' +
+              f2(cy - box / 2) +
+              '" width="' +
+              f2(box) +
+              '" height="' +
+              f2(box) +
+              '" preserveAspectRatio="xMidYMid slice" clip-path="url(#lclip)" href="' +
+              o.logo.src +
+              '" xlink:href="' +
+              o.logo.src +
+              '"/>';
+          }
+
+          const dim = o.px ? ' width="' + o.px + '" height="' + o.px + '"' : "";
+          return (
+            '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ' +
+            T +
+            " " +
+            T +
+            '"' +
+            dim +
+            ' shape-rendering="geometricPrecision">' +
+            (o.transparent
+              ? ""
+              : '<rect width="' +
+                T +
+                '" height="' +
+                T +
+                '" fill="' +
+                o.bg +
+                '"/>') +
+            '<path d="' +
+            d +
+            '" fill="' +
+            o.fg +
+            '"/>' +
+            fin +
+            logo +
+            "</svg>"
+          );
+        }
+
+        function logoActive() {
+          return state.logoOn && !!state.logoSrc;
+        }
+
+        function optsFor(text, extra) {
+          const fins = effFinders();
+          const base = {
+            text: text,
+            ecl: logoActive() ? "H" : state.ecl,
+            style: state.style,
+            fg: state.fg,
+            bg: state.bg,
+            transparent: state.transparent,
+            margin: state.margin,
+            finderShape: state.finderShape,
+            finders: fins,
+            logo: logoActive()
+              ? {
+                  src: state.logoSrc,
+                  size: state.logoSize / 100,
+                  shape: state.logoShape,
+                  plate: state.plate,
+                }
+              : null,
+          };
+          return Object.assign(base, extra || {});
+        }
+
+        /* ---------- UI build ---------- */
+        function buildStyleGrid() {
+          const g = $("styleGrid");
+          STYLES.forEach((s) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "tile";
+            b.dataset.id = s.id;
+            b.innerHTML =
+              '<span class="thumb"></span><span>' + s.name + "</span>";
+            b.addEventListener("click", () => {
+              state.style = s.id;
+              render();
+            });
+            g.appendChild(b);
+          });
+        }
+
+        function buildPresets() {
+          const box = $("presets");
+          PRESETS.forEach((p) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "chip";
+            b.innerHTML = '<i style="background:' + p.dot + '"></i>' + p.n;
+            b.addEventListener("click", () => {
+              state.fg = p.fg;
+              state.finders = [0, 1, 2].map(() => ({
+                frame: p.frame,
+                eye: p.eye,
+              }));
+              state.sync = true;
+              render();
+            });
+            box.appendChild(b);
+          });
+        }
+
+        function buildFinderRows() {
+          const box = $("finderRows");
+          FINDERS.forEach((f, i) => {
+            const row = document.createElement("div");
+            row.className = "frow";
+            row.dataset.row = i;
+            row.innerHTML =
+              '<span class="fname">' +
+              f.n +
+              "</span>" +
+              '<label class="cf"><input type="color" data-f="' +
+              i +
+              '" data-p="frame" aria-label="Bingkai ' +
+              f.n +
+              '"><span><span class="hex mono"></span><br><span class="cap">Bingkai</span></span></label>' +
+              '<label class="cf"><input type="color" data-f="' +
+              i +
+              '" data-p="eye" aria-label="Titik ' +
+              f.n +
+              '"><span><span class="hex mono"></span><br><span class="cap">Titik tengah</span></span></label>';
+            box.appendChild(row);
+          });
+          box.addEventListener("input", (e) => {
+            const t = e.target;
+            if (!t.dataset || t.dataset.f === undefined) return;
+            state.finders[+t.dataset.f][t.dataset.p] = t.value;
+            render();
+          });
+        }
+
+        /* ---------- Sinkronisasi UI ---------- */
+        function setColor(input, val) {
+          if (input.value !== val) input.value = val;
+          const hex = input.parentElement.querySelector(".hex");
+          if (hex) hex.textContent = val;
+        }
+        function setSwitch(el, on) {
+          el.setAttribute("aria-checked", on ? "true" : "false");
+        }
+
+        function syncUI() {
+          $("fg").value = state.fg;
+          setColor($("fg"), state.fg);
+          setColor($("bg"), state.bg);
+          $("bgField").classList.toggle("off", state.transparent);
+          setSwitch($("swTransparent"), state.transparent);
+          setSwitch($("swSync"), state.sync);
+          setSwitch($("swLogo"), state.logoOn);
+          setSwitch($("swPlate"), state.plate);
+
+          const fins = effFinders();
+          document
+            .querySelectorAll("#finderRows input[type=color]")
+            .forEach((inp) => {
+              setColor(inp, fins[+inp.dataset.f][inp.dataset.p]);
+            });
+          document
+            .querySelectorAll("#finderRows .frow")
+            .forEach((row, i) =>
+              row.classList.toggle("off", state.sync && i > 0)
+            );
+
+          document.querySelectorAll("[data-seg]").forEach((seg) => {
+            seg
+              .querySelectorAll("button")
+              .forEach((b) =>
+                b.setAttribute(
+                  "aria-pressed",
+                  String(state[seg.dataset.seg] === b.dataset.v)
+                )
+              );
+          });
+          document
+            .querySelectorAll("#styleGrid .tile")
+            .forEach((b) =>
+              b.setAttribute(
+                "aria-pressed",
+                String(b.dataset.id === state.style)
+              )
+            );
+
+          $("logoBody").classList.toggle("off", !state.logoOn);
+          $("logoPrev").src = state.logoSrc || DEFAULT_LOGO;
+          $("logoName").textContent = state.logoName;
+          $("logoReset").classList.toggle(
+            "hidden",
+            state.logoSrc === DEFAULT_LOGO
+          );
+          $("logoSizeVal").textContent = state.logoSize + "%";
+          $("marginVal").textContent = state.margin;
+
+          const locked = logoActive();
+          $("ecl").value = locked ? "H" : state.ecl;
+          $("ecl").disabled = locked;
+          $("eclNote").textContent = locked
+            ? "Dikunci ke H karena logo aktif, agar QR tetap terbaca."
+            : "Level lebih tinggi = QR lebih padat tapi lebih tahan rusak.";
+        }
+
+        /* ---------- Render ---------- */
+        function showError(msg) {
+          const b = $("errBox");
+          b.textContent = msg;
+          b.classList.remove("hidden");
+        }
+
+        function render() {
+          syncUI();
+          const text = normalize(state.url);
+          const err = $("errBox"),
+            warn = $("warnBox"),
+            wrap = $("qrWrap");
+          err.classList.add("hidden");
+          warn.classList.add("hidden");
+          wrap.classList.toggle("checker", state.transparent);
+
+          const hasText = !!text;
+          $("dlPng").disabled =
+            $("dlSvg").disabled =
+            $("navDl").disabled =
+              true;
+          $("encoded").textContent =
+            hasText && text !== state.url.trim()
+              ? "Dikodekan sebagai: " + text
+              : "";
+
+          // Pratinjau demo ketika kosong
+          const shown = hasText ? text : "https://qr.studio";
+          let svg = "";
+          try {
+            if (typeof qrcode === "undefined") throw new Error("lib");
+            svg = buildQR(optsFor(shown));
+          } catch (e) {
+            wrap.innerHTML = "";
+            showError(
+              typeof qrcode === "undefined"
+                ? "Library QR gagal dimuat. Periksa koneksi internet lalu muat ulang halaman."
+                : "Teks terlalu panjang untuk dijadikan QR code. Persingkat link atau turunkan level koreksi error."
+            );
+            $("metaBadge").textContent = "—";
+            return;
+          }
+          wrap.innerHTML = svg;
+          wrap.style.opacity = hasText ? "1" : ".35";
+          currentSvg = svg;
+          currentText = hasText ? text : "";
+          $("metaBadge").textContent = hasText
+            ? state.exportSize + " px"
+            : "Contoh";
+          if (hasText)
+            $("dlPng").disabled =
+              $("dlSvg").disabled =
+              $("navDl").disabled =
+                false;
+
+          const msgs = [];
+          if (!hasText)
+            msgs.push("Masukkan link di atas untuk membuat QR code Anda.");
+          if (!state.transparent && contrast(state.fg, state.bg) < 3)
+            msgs.push(
+              "Kontras warna titik dan latar rendah — QR mungkin sulit dipindai."
+            );
+          if (state.transparent)
+            msgs.push(
+              "Latar transparan: pastikan QR ditempatkan di atas warna terang."
+            );
+          if (msgs.length) {
+            warn.innerHTML = msgs.join("<br>");
+            warn.classList.remove("hidden");
+          }
+
+          // Thumbnail gaya
+          document.querySelectorAll("#styleGrid .tile").forEach((b) => {
+            try {
+              b.querySelector(".thumb").innerHTML = buildQR({
+                text: "https://qr.studio/gaya",
+                ecl: "L",
+                style: b.dataset.id,
+                fg: state.fg,
+                bg: "#ffffff",
+                transparent: false,
+                margin: 1,
+                finderShape: state.finderShape,
+                finders: effFinders(),
+                logo: null,
+              });
+            } catch (e) {
+              /* abaikan */
+            }
+          });
+        }
+
+        let raf = 0;
+        function schedule() {
+          cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(render);
+        }
+
+        /* ---------- Download ---------- */
+        function saveBlob(blob, name) {
+          const a = document.createElement("a");
+          const u = URL.createObjectURL(blob);
+          a.href = u;
+          a.download = name;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(u), 2000);
+        }
+
+        function slug() {
+          try {
+            const u = new URL(currentText);
+            return (
+              (u.hostname || "qr")
+                .replace(/[^a-z0-9]+/gi, "-")
+                .replace(/^-|-$/g, "") || "qr"
+            );
+          } catch (e) {
+            return "qr";
+          }
+        }
+
+        function downloadSvg() {
+          if (!currentText) return;
+          const svg = buildQR(optsFor(currentText, { px: 1024 }));
+          saveBlob(
+            new Blob([svg], { type: "image/svg+xml;charset=utf-8" }),
+            "qr-" + slug() + ".svg"
+          );
+        }
+
+        function downloadPng() {
+          if (!currentText) return;
+          const size = state.exportSize;
+          const svg = buildQR(optsFor(currentText, { px: size }));
+          const img = new Image();
+          img.onload = () => {
+            const cv = document.createElement("canvas");
+            cv.width = cv.height = size;
+            const ctx = cv.getContext("2d");
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(img, 0, 0, size, size);
+            cv.toBlob((b) => {
+              if (b) saveBlob(b, "qr-" + slug() + "-" + size + "px.png");
+            }, "image/png");
+          };
+          img.onerror = () =>
+            showError(
+              "Gagal membuat PNG. Coba pilih resolusi lebih kecil atau gunakan SVG."
+            );
+          img.src =
+            "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+        }
+
+        /* ---------- Logo upload ---------- */
+        function loadLogo(file) {
+          if (!file) return;
+          if (!/^image\//.test(file.type)) {
+            showError("File harus berupa gambar (PNG, JPG, SVG, WEBP).");
+            return;
+          }
+          if (file.size > 5 * 1024 * 1024) {
+            showError("Ukuran gambar maksimal 5 MB.");
+            return;
+          }
+          const rd = new FileReader();
+          rd.onload = () => {
+            state.logoSrc = rd.result;
+            state.logoName = file.name;
+            state.logoOn = true;
+            render();
+          };
+          rd.readAsDataURL(file);
+        }
+
+        /* ---------- Event ---------- */
+        function bind() {
+          $("url").addEventListener("input", (e) => {
+            state.url = e.target.value;
+            schedule();
+          });
+          $("fg").addEventListener("input", (e) => {
+            state.fg = e.target.value;
+            schedule();
+          });
+          $("bg").addEventListener("input", (e) => {
+            state.bg = e.target.value;
+            schedule();
+          });
+
+          $("swTransparent").addEventListener("click", () => {
+            state.transparent = !state.transparent;
+            render();
+          });
+          $("swSync").addEventListener("click", () => {
+            state.sync = !state.sync;
+            if (state.sync)
+              state.finders = [0, 1, 2].map(() =>
+                Object.assign({}, state.finders[0])
+              );
+            render();
+          });
+          $("swLogo").addEventListener("click", () => {
+            state.logoOn = !state.logoOn;
+            render();
+          });
+          $("swPlate").addEventListener("click", () => {
+            state.plate = !state.plate;
+            render();
+          });
+
+          document.querySelectorAll("[data-seg]").forEach((seg) => {
+            seg.addEventListener("click", (e) => {
+              const b = e.target.closest("button");
+              if (!b) return;
+              state[seg.dataset.seg] = b.dataset.v;
+              render();
+            });
+          });
+
+          $("logoSize").addEventListener("input", (e) => {
+            state.logoSize = +e.target.value;
+            schedule();
+          });
+          $("margin").addEventListener("input", (e) => {
+            state.margin = +e.target.value;
+            schedule();
+          });
+          $("ecl").addEventListener("change", (e) => {
+            state.ecl = e.target.value;
+            render();
+          });
+          $("exportSize").addEventListener("change", (e) => {
+            state.exportSize = +e.target.value;
+            render();
+          });
+
+          $("logoFile").addEventListener("change", (e) => {
+            loadLogo(e.target.files[0]);
+            e.target.value = "";
+          });
+          $("logoReset").addEventListener("click", () => {
+            state.logoSrc = DEFAULT_LOGO;
+            state.logoName = "Ikon bawaan";
+            render();
+          });
+
+          const drop = $("drop");
+          ["dragenter", "dragover"].forEach((ev) =>
+            drop.addEventListener(ev, (e) => {
+              e.preventDefault();
+              drop.classList.add("over");
+            })
+          );
+          ["dragleave", "drop"].forEach((ev) =>
+            drop.addEventListener(ev, (e) => {
+              e.preventDefault();
+              drop.classList.remove("over");
+            })
+          );
+          drop.addEventListener("drop", (e) =>
+            loadLogo(e.dataTransfer.files[0])
+          );
+
+          $("dlPng").addEventListener("click", downloadPng);
+          $("navDl").addEventListener("click", downloadPng);
+          $("dlSvg").addEventListener("click", downloadSvg);
+        }
+
+        /* ---------- Init ---------- */
+        buildStyleGrid();
+        buildPresets();
+        buildFinderRows();
+        bind();
         render();
-      });
-      box.appendChild(b);
-    });
-  }
-
-  function buildFinderRows() {
-    const box = $('finderRows');
-    FINDERS.forEach((f, i) => {
-      const row = document.createElement('div');
-      row.className = 'frow';
-      row.dataset.row = i;
-      row.innerHTML =
-        '<span class="fname">' + f.n + '</span>' +
-        '<label class="cf"><input type="color" data-f="' + i + '" data-p="frame" aria-label="Bingkai ' + f.n + '"><span><span class="hex mono"></span><br><span class="cap">Bingkai</span></span></label>' +
-        '<label class="cf"><input type="color" data-f="' + i + '" data-p="eye" aria-label="Titik ' + f.n + '"><span><span class="hex mono"></span><br><span class="cap">Titik tengah</span></span></label>';
-      box.appendChild(row);
-    });
-    box.addEventListener('input', (e) => {
-      const t = e.target;
-      if (!t.dataset || t.dataset.f === undefined) return;
-      state.finders[+t.dataset.f][t.dataset.p] = t.value;
-      render();
-    });
-  }
-
-  /* ---------- Sinkronisasi UI ---------- */
-  function setColor(input, val) {
-    if (input.value !== val) input.value = val;
-    const hex = input.parentElement.querySelector('.hex');
-    if (hex) hex.textContent = val;
-  }
-  function setSwitch(el, on) { el.setAttribute('aria-checked', on ? 'true' : 'false'); }
-
-  function syncUI() {
-    $('fg').value = state.fg; setColor($('fg'), state.fg);
-    setColor($('bg'), state.bg);
-    $('bgField').classList.toggle('off', state.transparent);
-    setSwitch($('swTransparent'), state.transparent);
-    setSwitch($('swSync'), state.sync);
-    setSwitch($('swLogo'), state.logoOn);
-    setSwitch($('swPlate'), state.plate);
-
-    const fins = effFinders();
-    document.querySelectorAll('#finderRows input[type=color]').forEach((inp) => {
-      setColor(inp, fins[+inp.dataset.f][inp.dataset.p]);
-    });
-    document.querySelectorAll('#finderRows .frow').forEach((row, i) => row.classList.toggle('off', state.sync && i > 0));
-
-    document.querySelectorAll('[data-seg]').forEach((seg) => {
-      seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(state[seg.dataset.seg] === b.dataset.v)));
-    });
-    document.querySelectorAll('#styleGrid .tile').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === state.style)));
-
-    $('logoBody').classList.toggle('off', !state.logoOn);
-    $('logoPrev').src = state.logoSrc || DEFAULT_LOGO;
-    $('logoName').textContent = state.logoName;
-    $('logoReset').classList.toggle('hidden', state.logoSrc === DEFAULT_LOGO);
-    $('logoSizeVal').textContent = state.logoSize + '%';
-    $('marginVal').textContent = state.margin;
-
-    const locked = logoActive();
-    $('ecl').value = locked ? 'H' : state.ecl;
-    $('ecl').disabled = locked;
-    $('eclNote').textContent = locked ? 'Dikunci ke H karena logo aktif, agar QR tetap terbaca.' : 'Level lebih tinggi = QR lebih padat tapi lebih tahan rusak.';
-  }
-
-  /* ---------- Render ---------- */
-  function showError(msg) {
-    const b = $('errBox');
-    b.textContent = msg;
-    b.classList.remove('hidden');
-  }
-
-  function render() {
-    syncUI();
-    const text = normalize(state.url);
-    const err = $('errBox'), warn = $('warnBox'), wrap = $('qrWrap');
-    err.classList.add('hidden');
-    warn.classList.add('hidden');
-    wrap.classList.toggle('checker', state.transparent);
-
-    const hasText = !!text;
-    $('dlPng').disabled = $('dlSvg').disabled = $('navDl').disabled = true;
-    $('encoded').textContent = hasText && text !== state.url.trim() ? 'Dikodekan sebagai: ' + text : '';
-
-    // Pratinjau demo ketika kosong
-    const shown = hasText ? text : 'https://qr.studio';
-    let svg = '';
-    try {
-      if (typeof qrcode === 'undefined') throw new Error('lib');
-      svg = buildQR(optsFor(shown));
-    } catch (e) {
-      wrap.innerHTML = '';
-      showError(typeof qrcode === 'undefined'
-        ? 'Library QR gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.'
-        : 'Teks terlalu panjang untuk dijadikan QR code. Persingkat link atau turunkan level koreksi error.');
-      $('metaBadge').textContent = '—';
-      return;
-    }
-    wrap.innerHTML = svg;
-    wrap.style.opacity = hasText ? '1' : '.35';
-    currentSvg = svg;
-    currentText = hasText ? text : '';
-    $('metaBadge').textContent = hasText ? state.exportSize + ' px' : 'Contoh';
-    if (hasText) $('dlPng').disabled = $('dlSvg').disabled = $('navDl').disabled = false;
-
-    const msgs = [];
-    if (!hasText) msgs.push('Masukkan link di atas untuk membuat QR code Anda.');
-    if (!state.transparent && contrast(state.fg, state.bg) < 3) msgs.push('Kontras warna titik dan latar rendah — QR mungkin sulit dipindai.');
-    if (state.transparent) msgs.push('Latar transparan: pastikan QR ditempatkan di atas warna terang.');
-    if (msgs.length) { warn.innerHTML = msgs.join('<br>'); warn.classList.remove('hidden'); }
-
-    // Thumbnail gaya
-    document.querySelectorAll('#styleGrid .tile').forEach((b) => {
-      try {
-        b.querySelector('.thumb').innerHTML = buildQR({
-          text: 'https://qr.studio/gaya', ecl: 'L', style: b.dataset.id, fg: state.fg, bg: '#ffffff', transparent: false,
-          margin: 1, finderShape: state.finderShape, finders: effFinders(), logo: null
-        });
-      } catch (e) { /* abaikan */ }
-    });
-  }
-
-  let raf = 0;
-  function schedule() { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); }
-
-  /* ---------- Download ---------- */
-  function saveBlob(blob, name) {
-    const a = document.createElement('a');
-    const u = URL.createObjectURL(blob);
-    a.href = u; a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(u), 2000);
-  }
-
-  function slug() {
-    try {
-      const u = new URL(currentText);
-      return (u.hostname || 'qr').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'qr';
-    } catch (e) { return 'qr'; }
-  }
-
-  function downloadSvg() {
-    if (!currentText) return;
-    const svg = buildQR(optsFor(currentText, { px: 1024 }));
-    saveBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), 'qr-' + slug() + '.svg');
-  }
-
-  function downloadPng() {
-    if (!currentText) return;
-    const size = state.exportSize;
-    const svg = buildQR(optsFor(currentText, { px: size }));
-    const img = new Image();
-    img.onload = () => {
-      const cv = document.createElement('canvas');
-      cv.width = cv.height = size;
-      const ctx = cv.getContext('2d');
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(img, 0, 0, size, size);
-      cv.toBlob((b) => { if (b) saveBlob(b, 'qr-' + slug() + '-' + size + 'px.png'); }, 'image/png');
-    };
-    img.onerror = () => showError('Gagal membuat PNG. Coba pilih resolusi lebih kecil atau gunakan SVG.');
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-  }
-
-  /* ---------- Logo upload ---------- */
-  function loadLogo(file) {
-    if (!file) return;
-    if (!/^image\//.test(file.type)) { showError('File harus berupa gambar (PNG, JPG, SVG, WEBP).'); return; }
-    if (file.size > 5 * 1024 * 1024) { showError('Ukuran gambar maksimal 5 MB.'); return; }
-    const rd = new FileReader();
-    rd.onload = () => {
-      state.logoSrc = rd.result;
-      state.logoName = file.name;
-      state.logoOn = true;
-      render();
-    };
-    rd.readAsDataURL(file);
-  }
-
-  /* ---------- Event ---------- */
-  function bind() {
-    $('url').addEventListener('input', (e) => { state.url = e.target.value; schedule(); });
-    $('fg').addEventListener('input', (e) => { state.fg = e.target.value; schedule(); });
-    $('bg').addEventListener('input', (e) => { state.bg = e.target.value; schedule(); });
-
-    $('swTransparent').addEventListener('click', () => { state.transparent = !state.transparent; render(); });
-    $('swSync').addEventListener('click', () => {
-      state.sync = !state.sync;
-      if (state.sync) state.finders = [0, 1, 2].map(() => Object.assign({}, state.finders[0]));
-      render();
-    });
-    $('swLogo').addEventListener('click', () => { state.logoOn = !state.logoOn; render(); });
-    $('swPlate').addEventListener('click', () => { state.plate = !state.plate; render(); });
-
-    document.querySelectorAll('[data-seg]').forEach((seg) => {
-      seg.addEventListener('click', (e) => {
-        const b = e.target.closest('button');
-        if (!b) return;
-        state[seg.dataset.seg] = b.dataset.v;
-        render();
-      });
-    });
-
-    $('logoSize').addEventListener('input', (e) => { state.logoSize = +e.target.value; schedule(); });
-    $('margin').addEventListener('input', (e) => { state.margin = +e.target.value; schedule(); });
-    $('ecl').addEventListener('change', (e) => { state.ecl = e.target.value; render(); });
-    $('exportSize').addEventListener('change', (e) => { state.exportSize = +e.target.value; render(); });
-
-    $('logoFile').addEventListener('change', (e) => { loadLogo(e.target.files[0]); e.target.value = ''; });
-    $('logoReset').addEventListener('click', () => { state.logoSrc = DEFAULT_LOGO; state.logoName = 'Ikon bawaan'; render(); });
-
-    const drop = $('drop');
-    ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
-    ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
-    drop.addEventListener('drop', (e) => loadLogo(e.dataTransfer.files[0]));
-
-    $('dlPng').addEventListener('click', downloadPng);
-    $('navDl').addEventListener('click', downloadPng);
-    $('dlSvg').addEventListener('click', downloadSvg);
-  }
-
-  /* ---------- Init ---------- */
-  buildStyleGrid();
-  buildPresets();
-  buildFinderRows();
-  bind();
-  render();
-})();
-</script>
-</body>
+      })();
+    </script>
+  </body>
 </html>
