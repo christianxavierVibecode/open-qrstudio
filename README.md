@@ -25,11 +25,7 @@ _Custom QR codes, built in seconds — tailor dot patterns, finder corners, cent
 
 QR Studio adalah aplikasi pembuatan QR Code yang memungkinkan pengguna untuk membuat QR Code dengan mudah dan cepat. Aplikasi ini mendukung berbagai jenis QR Code, termasuk URL, teks, kontak, dan lainnya. Dengan antarmuka yang sederhana dan intuitif, pengguna dapat menghasilkan QR Code berkualitas tinggi dalam hitungan detik. Dengan fokus utama kami ialah **FREE**, **NO ADS** dan **PRIVACY**, kami berkomitmen untuk memberikan pengalaman terbaik bagi pengguna tanpa gangguan iklan dan menjaga privasi data pengguna.
 
-<div align="center">
-  <video src="DevReferences/Docs/qrstudio-demo.webm" controls width="100%" poster="static/android-chrome-512x512.png">
-    Your browser does not support the video tag. Watch the demo at <a href="DevReferences/Docs/qrstudio-demo.webm">DevReferences/Docs/qrstudio-demo.webm</a>.
-  </video>
-</div>
+https://github.com/user-attachments/assets/27bea470-aa6b-4a09-be2a-74a0d034ad29
 
 ---
 
