@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import ColorInput from '../lib/components/ColorInput.svelte';
+	import Footer from '../lib/components/Footer.svelte';
 	import { clearQrState, loadQrState, saveQrState } from '../lib/autosave';
 	import { extractColorsFromImage } from '../lib/color-extract';
 	import {
@@ -960,9 +961,7 @@
 			</div>
 		</div>
 
-		<footer class="mt-16 text-center mono text-[12px] text-smoke tracking-[.017em]">
-			v1.0.0 &nbsp;|&nbsp; PNG hingga 4096 px &nbsp;|&nbsp; SVG vektor &nbsp;|&nbsp; 100% di browser
-		</footer>
+		<Footer />
 	</main>
 </div>
 
