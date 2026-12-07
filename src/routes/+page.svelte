@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
+	import Typewriter from 'svelte-typewriter';
 	import ColorInput from '../lib/components/ColorInput.svelte';
 	import Footer from '../lib/components/Footer.svelte';
 	import { clearQrState, loadQrState, saveQrState } from '../lib/autosave';
@@ -501,7 +502,22 @@
 		<section class="pt-32 sm:pt-40 text-center">
 			<p class="eyebrow">QR Studio</p>
 			<h1 class="mt-4 font-semibold tracking-tight text-white mx-auto" style="font-size:clamp(34px,6.2vw,56px);line-height:1.12">
-				Custom QR codes, <span class="text-white/50">built in seconds.</span>
+				Custom QR codes,
+				<span class="text-white/50 inline-block">
+					<Typewriter mode="loop" interval={55} unwriteInterval={35} wordInterval={1800}>
+						<span>built in seconds.</span>
+						<span>100% privacy-first.</span>
+						<span>free &amp; zero ads.</span>
+						<span>tailored to your brand.</span>
+						<span>exported in 4K HD.</span>
+						<span>saved automatically.</span>
+						<span>built in seconds.</span>
+						<span>styled with your logo.</span>
+						<span>colored to match your brand.</span>
+						<span>generated in your browser.</span>
+						<span>without tracking redirects.</span>
+					</Typewriter>
+				</span>
 			</h1>
 			<p class="mt-4 mx-auto max-w-[540px] text-white/60 text-[15px] sm:text-[16px] leading-relaxed">
 				Tailor dot patterns, finder corners, and brand logos with live preview and instant browser-side export.

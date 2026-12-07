@@ -30,6 +30,7 @@
 		"@types/qrcode-generator": "^0.0.16",
 		"dexie": "^4.4.7",
 		"qrcode-generator": "^2.0.4",
-		"sharp": "^0.35.6"
+		"sharp": "^0.35.6",
+		"svelte-typewriter": "^3.2.3"
 	}
 }
