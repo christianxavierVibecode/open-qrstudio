@@ -27,7 +27,7 @@ QR Studio adalah aplikasi pembuatan QR Code yang memungkinkan pengguna untuk mem
 
 <div align="center">
   <video src="DevReferences/Docs/qrstudio-demo.webm" controls width="100%" poster="static/android-chrome-512x512.png">
-    Your browser does not support the video tag. Watch the demo at <a href="DevReferences/Docs/qrstudio-demo.mp4">DevReferences/Docs/qrstudio-demo.mp4</a>.
+    Your browser does not support the video tag. Watch the demo at <a href="DevReferences/Docs/qrstudio-demo.webm">DevReferences/Docs/qrstudio-demo.webm</a>.
   </video>
 </div>
 
