@@ -501,9 +501,9 @@
 		<!-- HERO -->
 		<section class="pt-32 sm:pt-40 text-center">
 			<p class="eyebrow">QR Studio</p>
-			<h1 class="mt-4 font-semibold tracking-tight text-white mx-auto" style="font-size:clamp(34px,6.2vw,56px);line-height:1.12">
-				Custom QR codes,
-				<span class="text-white/50 inline-block">
+			<h1 class="mt-4 font-semibold tracking-tight text-white mx-auto min-h-[3.4em] sm:min-h-[2.3em]" style="font-size:clamp(34px,6.2vw,56px);line-height:1.12">
+				<span class="block">Custom QR codes,</span>
+				<span class="text-white/50 block min-h-[2.24em] sm:min-h-[1.12em]">
 					<Typewriter mode="loop" interval={55} unwriteInterval={35} wordInterval={1800}>
 						<span>built in seconds.</span>
 						<span>100% privacy-first.</span>
