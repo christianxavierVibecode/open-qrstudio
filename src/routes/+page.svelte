@@ -40,7 +40,7 @@
 
 	let logoOn = $state(true);
 	let logoSrc = $state(DEFAULT_LOGO);
-	let logoName = $state('Ikon bawaan');
+	let logoName = $state('Default icon');
 	let logoSize = $state(22);
 	let logoShape = $state<LogoShape>('circle');
 	let plate = $state(true);
@@ -381,19 +381,16 @@
 
 <!-- NAV -->
 <header class="fixed top-4 inset-x-0 z-50 px-4 sm:px-6">
-	<nav class="glass mx-auto max-w-[1200px] h-14 px-5 sm:px-6 flex items-center justify-between gap-4 rounded-2xl" aria-label="Navigasi utama">
+	<nav class="glass mx-auto max-w-[1200px] h-14 px-5 sm:px-6 flex items-center justify-between gap-4 rounded-2xl" aria-label="Main navigation">
 		<a href="#top" class="flex items-center gap-2.5 shrink-0" aria-label="QR Studio">
-			<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-				<path d="M8 0l8 8-8 8-8-8z" fill="#ff6363" />
-				<path d="M8 5l3 3-3 3-3-3z" fill="#040506" />
-			</svg>
+			<img src="/favicon-32x32.png" alt="" width="20" height="20" class="w-5 h-5 rounded-sm" aria-hidden="true" />
 			<span class="text-[14px] font-medium tracking-tight">QR Studio</span>
 		</a>
 		<div class="hidden md:flex items-center gap-8 text-[13px] font-medium text-ash">
-			<a class="py-1.5 hover:text-white transition-colors" href="#gaya">Gaya</a>
-			<a class="py-1.5 hover:text-white transition-colors" href="#warna">Warna</a>
+			<a class="py-1.5 hover:text-white transition-colors" href="#gaya">Style</a>
+			<a class="py-1.5 hover:text-white transition-colors" href="#warna">Colors</a>
 			<a class="py-1.5 hover:text-white transition-colors" href="#logo">Logo</a>
-			<a class="py-1.5 hover:text-white transition-colors" href="#lanjutan">Lanjutan</a>
+			<a class="py-1.5 hover:text-white transition-colors" href="#lanjutan">Advanced</a>
 		</div>
 		<button class="btn" type="button" disabled={!hasText} onclick={downloadPng}>
 			<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -472,12 +469,12 @@
 
 					<div class="grid grid-cols-[1fr_auto] gap-3 items-end">
 						<div>
-							<label for="exportSize" class="eyebrow block mb-2">Resolusi PNG</label>
+							<label for="exportSize" class="eyebrow block mb-2">PNG Resolution</label>
 							<select id="exportSize" class="select" bind:value={exportSize}>
 								<option value={512}>512 × 512 px</option>
 								<option value={1024}>1024 × 1024 px</option>
 								<option value={2048}>2048 × 2048 px — HD</option>
-								<option value={4096}>4096 × 4096 px — Cetak</option>
+								<option value={4096}>4096 × 4096 px — Print</option>
 							</select>
 						</div>
 					</div>
@@ -492,7 +489,7 @@
 							<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 								<path d="M8 2v8M4.5 7 8 10.5 11.5 7M3 13.5h10" />
 							</svg>
-							SVG vektor
+							SVG vector
 						</button>
 					</div>
 					<div class="grid grid-cols-2 gap-3 mt-3">
@@ -507,7 +504,7 @@
 								<rect x="5" y="5" width="8" height="8" rx="1.5" />
 								<path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11" />
 							</svg>
-							{copying ? 'Diproses...' : copied ? 'Tersalin!' : 'Copy (Ctrl+Shift+C)'}
+							{copying ? 'Processing...' : copied ? 'Copied!' : 'Copy (Ctrl+Shift+C)'}
 						</button>
 						<button
 							class="btn btn-dark btn-lg"
@@ -518,7 +515,7 @@
 							<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 								<path d="M8 2v8M4.5 7 8 10.5 11.5 7M3 13.5h10" />
 							</svg>
-							{webpLoading ? 'Memproses...' : 'WEBP'}
+							{webpLoading ? 'Processing...' : 'WEBP'}
 						</button>
 					</div>
 				</div>
@@ -528,8 +525,8 @@
 			<div class="space-y-6 min-w-0">
 				<!-- GAYA -->
 				<section id="gaya" class="card scroll-mt-24">
-					<span class="eyebrow">01 — Gaya</span>
-					<h2 class="card-title mt-2">Pilih gaya QR code</h2>
+					<span class="eyebrow">01 — Style</span>
+					<h2 class="card-title mt-2">Choose QR code style</h2>
 					<div class="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-3 xl:grid-cols-6 gap-3 mt-5">
 						{#each styleThumbs as s}
 							<button
@@ -548,22 +545,22 @@
 					</div>
 
 					<div class="mt-6">
-						<span class="eyebrow block mb-2">Bentuk 3 kotak sudut</span>
-						<div class="seg" role="group" aria-label="Bentuk kotak sudut">
-							<button type="button" aria-pressed={finderShape === 'square'} onclick={() => (finderShape = 'square')}>Kotak</button>
+						<span class="eyebrow block mb-2">Corner finder shape</span>
+						<div class="seg" role="group" aria-label="Corner finder shape">
+							<button type="button" aria-pressed={finderShape === 'square'} onclick={() => (finderShape = 'square')}>Square</button>
 							<button type="button" aria-pressed={finderShape === 'rounded'} onclick={() => (finderShape = 'rounded')}>Rounded</button>
-							<button type="button" aria-pressed={finderShape === 'circle'} onclick={() => (finderShape = 'circle')}>Lingkaran</button>
+							<button type="button" aria-pressed={finderShape === 'circle'} onclick={() => (finderShape = 'circle')}>Circle</button>
 						</div>
 					</div>
 				</section>
 
 				<!-- WARNA -->
 				<section id="warna" class="card scroll-mt-24">
-					<span class="eyebrow">02 — Warna</span>
-					<h2 class="card-title mt-2">Warna QR &amp; kotak sudut</h2>
+					<span class="eyebrow">02 — Colors</span>
+					<h2 class="card-title mt-2">QR &amp; corner colors</h2>
 
 					<div class="mt-5">
-						<span class="eyebrow block mb-2">Preset cepat</span>
+						<span class="eyebrow block mb-2">Quick presets</span>
 						<div class="flex flex-wrap gap-2">
 							{#each PRESETS as p}
 								<button type="button" class="chip" onclick={() => applyPreset(p)}>
@@ -575,25 +572,25 @@
 
 					<div class="grid sm:grid-cols-2 gap-5 mt-6">
 						<div>
-							<span class="eyebrow block mb-2">Warna titik</span>
-							<ColorInput bind:value={fg} ariaLabel="Warna titik QR" />
+							<span class="eyebrow block mb-2">Dot color</span>
+							<ColorInput bind:value={fg} ariaLabel="QR dot color" />
 						</div>
 						<div>
 							<div class="flex items-center justify-between gap-3 mb-2">
-								<span class="eyebrow">Warna latar</span>
+								<span class="eyebrow">Background color</span>
 								<label class="flex items-center gap-2 text-[12px] text-ash cursor-pointer">
-									Transparan
+									Transparent
 									<button
 										type="button"
 										role="switch"
 										class="switch"
 										aria-checked={transparent}
-										aria-label="Latar transparan"
+										aria-label="Transparent background"
 										onclick={() => (transparent = !transparent)}
 									></button>
 								</label>
 							</div>
-							<ColorInput bind:value={bg} ariaLabel="Warna latar QR" disabled={transparent} />
+							<ColorInput bind:value={bg} ariaLabel="QR background color" disabled={transparent} />
 						</div>
 					</div>
 
@@ -646,7 +643,7 @@
 					<div class="flex items-start justify-between gap-4">
 						<div>
 							<span class="eyebrow">03 — Logo</span>
-							<h2 class="card-title mt-2">Icon di tengah QR</h2>
+							<h2 class="card-title mt-2">Center QR icon</h2>
 						</div>
 						<button
 							type="button"
@@ -683,7 +680,7 @@
 							<span class="logo-prev"><img src={logoSrc || DEFAULT_LOGO} alt="Pratinjau logo" /></span>
 							<span class="min-w-0 flex-1">
 								<span class="block text-[14px] font-medium">{logoName}</span>
-								<span class="block hint">Klik atau seret gambar ke sini · PNG, JPG, SVG, WEBP · maks. 5 MB</span>
+								<span class="block hint">Click or drag image here · PNG, JPG, SVG, WEBP · max 5 MB</span>
 							</span>
 							<input
 								type="file"
@@ -705,7 +702,7 @@
 									logoName = 'Ikon bawaan';
 								}}
 							>
-								Kembali ke ikon bawaan
+								Reset to default icon
 							</button>
 						{/if}
 

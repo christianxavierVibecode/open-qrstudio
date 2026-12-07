@@ -10,7 +10,7 @@
 	let {
 		value = $bindable('#0b0b0d'),
 		caption = '',
-		ariaLabel = 'Pilih warna',
+		ariaLabel = 'Pick color',
 		disabled = false,
 		onchange
 	}: Props = $props();
@@ -147,7 +147,7 @@
 </script>
 
 <div class="cf" class:off={disabled} class:ring-1={invalid} class:ring-red-400={invalid}>
-	<label class="relative shrink-0 cursor-pointer" title="Buka pemilih warna">
+	<label class="relative shrink-0 cursor-pointer" title="Open color picker">
 		<input
 			type="color"
 			value={parsedHex6}
@@ -161,7 +161,7 @@
 			type="text"
 			class="w-full bg-transparent text-[13px] mono text-white outline-none placeholder:text-white/30"
 			value={textInput}
-			aria-label={`${ariaLabel} (HEX, RGB, atau RGBA)`}
+			aria-label={`${ariaLabel} (HEX, RGB, or RGBA)`}
 			placeholder="#0b0b0d / rgb() / rgba()"
 			{disabled}
 			oninput={handleTextInput}
