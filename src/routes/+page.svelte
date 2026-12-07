@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import ColorInput from '../lib/components/ColorInput.svelte';
 	import {
 		clearCachedFavicons,
 		deleteCachedFavicon,
@@ -453,10 +454,7 @@
 					<div class="grid sm:grid-cols-2 gap-5 mt-6">
 						<div>
 							<span class="eyebrow block mb-2">Warna titik</span>
-							<label class="cf">
-								<input type="color" bind:value={fg} />
-								<span class="hex mono">{fg}</span>
-							</label>
+							<ColorInput bind:value={fg} ariaLabel="Warna titik QR" />
 						</div>
 						<div>
 							<div class="flex items-center justify-between gap-3 mb-2">
@@ -473,10 +471,7 @@
 									></button>
 								</label>
 							</div>
-							<label class="cf" class:off={transparent}>
-								<input type="color" bind:value={bg} />
-								<span class="hex mono">{bg}</span>
-							</label>
+							<ColorInput bind:value={bg} ariaLabel="Warna latar QR" disabled={transparent} />
 						</div>
 					</div>
 
@@ -503,34 +498,22 @@
 						{#each FINDERS as f, i}
 							<div class="frow" class:off={sync && i > 0}>
 								<span class="fname">{f.n}</span>
-								<label class="cf">
-									<input
-										type="color"
-										value={effFinders[i].frame}
-										aria-label="Bingkai {f.n}"
-										oninput={(e) => {
-											finders[i].frame = e.currentTarget.value;
-										}}
-									/>
-									<span>
-										<span class="hex mono">{effFinders[i].frame}</span><br />
-										<span class="cap">Bingkai</span>
-									</span>
-								</label>
-								<label class="cf">
-									<input
-										type="color"
-										value={effFinders[i].eye}
-										aria-label="Titik {f.n}"
-										oninput={(e) => {
-											finders[i].eye = e.currentTarget.value;
-										}}
-									/>
-									<span>
-										<span class="hex mono">{effFinders[i].eye}</span><br />
-										<span class="cap">Titik tengah</span>
-									</span>
-								</label>
+								<ColorInput
+									value={effFinders[i].frame}
+									caption="Bingkai"
+									ariaLabel={`Bingkai ${f.n}`}
+									onchange={(val) => {
+										finders[i].frame = val;
+									}}
+								/>
+								<ColorInput
+									value={effFinders[i].eye}
+									caption="Titik tengah"
+									ariaLabel={`Titik ${f.n}`}
+									onchange={(val) => {
+										finders[i].eye = val;
+									}}
+								/>
 							</div>
 						{/each}
 					</div>

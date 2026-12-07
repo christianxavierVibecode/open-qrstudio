@@ -61,7 +61,14 @@ export const PRESETS = [
 	{ n: 'Koral', fg: '#111214', frame: '#ff6363', eye: '#111214', dot: '#ff6363' },
 	{ n: 'Samudra', fg: '#0b1f4d', frame: '#143ca3', eye: '#0b1f4d', dot: '#143ca3' },
 	{ n: 'Hutan', fg: '#0b3d2e', frame: '#14804a', eye: '#0b3d2e', dot: '#14804a' },
-	{ n: 'Kurir', fg: '#4d148c', frame: '#4d148c', eye: '#ff6600', dot: '#ff6600' }
+	{ n: 'Kurir', fg: '#4d148c', frame: '#4d148c', eye: '#ff6600', dot: '#ff6600' },
+	{ n: 'Sunset', fg: '#1f1235', frame: '#e85d04', eye: '#ffba08', dot: '#e85d04' },
+	{ n: 'Neon', fg: '#0f172a', frame: '#06b6d4', eye: '#ec4899', dot: '#06b6d4' },
+	{ n: 'Matcha', fg: '#1b4332', frame: '#2d6a4f', eye: '#52b788', dot: '#2d6a4f' },
+	{ n: 'Berry', fg: '#3c096c', frame: '#7b2cbf', eye: '#9d4edd', dot: '#7b2cbf' },
+	{ n: 'Kopi', fg: '#3d2314', frame: '#6f4e37', eye: '#a47148', dot: '#6f4e37' },
+	{ n: 'Crimson', fg: '#2b090c', frame: '#b91c1c', eye: '#ef4444', dot: '#b91c1c' },
+	{ n: 'Midnight', fg: '#0f172a', frame: '#3b82f6', eye: '#6366f1', dot: '#3b82f6' }
 ];
 
 const f2 = (v: number) => +v.toFixed(2);
