@@ -1,4 +1,12 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import {
+		clearCachedFavicons,
+		deleteCachedFavicon,
+		downloadAndCacheFavicon,
+		listCachedFavicons,
+		type FaviconRecord
+	} from '../lib/favicon';
 	import {
 		buildQR,
 		contrast,
@@ -41,6 +49,19 @@
 
 	let dragOver = $state(false);
 	let actionError = $state('');
+
+	let faviconUrl = $state('');
+	let faviconLoading = $state(false);
+	let faviconError = $state('');
+	let savedFavicons = $state<FaviconRecord[]>([]);
+
+	onMount(async () => {
+		try {
+			savedFavicons = await listCachedFavicons();
+		} catch {
+			// IndexedDB unavailable
+		}
+	});
 
 	let logoActive = $derived(logoOn && !!logoSrc);
 	let effectiveEcl = $derived<ErrorCorrectionLevel>(logoActive ? 'H' : ecl);
@@ -215,6 +236,49 @@
 			}
 		};
 		rd.readAsDataURL(file);
+	}
+
+	async function handleFetchFavicon() {
+		const target = faviconUrl.trim() || url.trim();
+		if (!target) {
+			faviconError = 'Masukkan alamat website terlebih dahulu.';
+			return;
+		}
+		faviconLoading = true;
+		faviconError = '';
+		try {
+			const record = await downloadAndCacheFavicon(target);
+			logoSrc = record.dataUrl;
+			logoName = `Favicon: ${record.domain}`;
+			logoOn = true;
+			faviconUrl = record.domain;
+			savedFavicons = await listCachedFavicons();
+		} catch (err) {
+			faviconError = err instanceof Error ? err.message : 'Gagal mengunduh favicon.';
+		} finally {
+			faviconLoading = false;
+		}
+	}
+
+	function useSavedFavicon(record: FaviconRecord) {
+		logoSrc = record.dataUrl;
+		logoName = `Favicon: ${record.domain}`;
+		logoOn = true;
+		faviconError = '';
+	}
+
+	async function removeSavedFavicon(domain: string) {
+		await deleteCachedFavicon(domain);
+		savedFavicons = await listCachedFavicons();
+	}
+
+	async function handleClearFavicons() {
+		await clearCachedFavicons();
+		savedFavicons = [];
+		if (logoName.startsWith('Favicon: ')) {
+			logoSrc = DEFAULT_LOGO;
+			logoName = 'Ikon bawaan';
+		}
 	}
 </script>
 
@@ -539,6 +603,79 @@
 								Kembali ke ikon bawaan
 							</button>
 						{/if}
+
+						<div class="pt-3 border-t border-white/10 space-y-3">
+							<div>
+								<label for="faviconUrl" class="eyebrow block mb-2">Ambil Favicon Website</label>
+								<div class="flex gap-2">
+									<input
+										id="faviconUrl"
+										type="text"
+										class="field flex-1 min-w-0"
+										placeholder="contoh: github.com"
+										bind:value={faviconUrl}
+										onkeydown={(e) => {
+											if (e.key === 'Enter') {
+												e.preventDefault();
+												handleFetchFavicon();
+											}
+										}}
+									/>
+									<button
+										type="button"
+										class="btn btn-dark shrink-0"
+										disabled={faviconLoading}
+										onclick={handleFetchFavicon}
+									>
+										{faviconLoading ? 'Mengunduh...' : 'Ambil Favicon'}
+									</button>
+								</div>
+								{#if faviconError}
+									<p class="text-xs text-red-400 mt-2">{faviconError}</p>
+								{:else}
+									<p class="hint mt-2">Favicon diunduh & disimpan sementara di IndexedDB browser untuk ikon tengah QR.</p>
+								{/if}
+							</div>
+
+							{#if savedFavicons.length > 0}
+								<div>
+									<div class="flex items-center justify-between mb-2">
+										<span class="eyebrow">Favicon tersimpan</span>
+										<button
+											type="button"
+											class="text-xs text-white/50 hover:text-red-400 transition-colors cursor-pointer"
+											onclick={handleClearFavicons}
+										>
+											Hapus semua
+										</button>
+									</div>
+									<div class="flex flex-wrap gap-2">
+										{#each savedFavicons as item (item.domain)}
+											<div class="inline-flex items-center gap-1.5 rounded-lg bg-white/5 border border-white/10 pl-2 pr-1 py-1">
+												<button
+													type="button"
+													class="inline-flex items-center gap-1.5 text-xs text-white/90 hover:text-white cursor-pointer"
+													onclick={() => useSavedFavicon(item)}
+													title={`Gunakan favicon ${item.domain}`}
+												>
+													<img src={item.dataUrl} alt={item.domain} class="w-4 h-4 rounded-sm object-contain" />
+													<span>{item.domain}</span>
+												</button>
+												<button
+													type="button"
+													class="text-white/40 hover:text-red-400 px-1 text-xs cursor-pointer"
+													onclick={() => removeSavedFavicon(item.domain)}
+													aria-label={`Hapus favicon ${item.domain}`}
+													title="Hapus"
+												>
+													×
+												</button>
+											</div>
+										{/each}
+									</div>
+								</div>
+							{/if}
+						</div>
 
 						<div>
 							<div class="flex items-center justify-between mb-3">
