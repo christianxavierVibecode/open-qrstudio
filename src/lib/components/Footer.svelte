@@ -15,7 +15,7 @@
 
 	let {
 		appName = 'QR Studio',
-		description = 'Free, privacy-first open-source tool — processed 100% in your browser.',
+		description = 'QR Studio is a free, open-source QR code generator that lets you create high-quality QR codes for URLs, text, contacts, and more in seconds. Built with a simple, intuitive interface and a strict focus on FREE, NO ADS, and PRIVACY — processed 100% locally in your browser.',
 		logoSrc = '/favicon-32x32.png',
 		repoUrl = 'https://github.com/christianxavierVibecode/',
 		sections = [
